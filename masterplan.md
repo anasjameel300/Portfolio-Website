@@ -1,229 +1,116 @@
-# REALITY BREACH
-## Portfolio Experience Design Document (Master Spec v1.0)
+One thing I want to add before the spec:
 
-> **Project Goal**
->
-> Do NOT build a portfolio.
->
-> Build an experience that people record, share, and say:
->
-> **"How the hell did you build that?"**
->
-> The portfolio is secondary.
-> Curiosity is the product.
+## Don't think of this as a portfolio.
 
----
+Think of it as a **20-minute short film compressed into a 45-second interactive experience.**
 
-# Core Philosophy
+Every phase should have a purpose.
 
-This website should never feel like a website.
+* **Act 1:** Curiosity
+* **Act 2:** Discovery
+* **Act 3:** Corruption
+* **Act 4:** Collapse
+* **Act 5:** Recovery
+* **Act 6:** Serenity
+* **Act 7:** Exploration
 
-It should feel like something inside the browser slowly becomes self-aware.
+Notice something?
 
-The visitor should constantly ask:
+That's an actual story structure.
 
-- "Was that intentional?"
-- "Did I just imagine that?"
-- "Why is the website reacting to me?"
-- "Is this scripted?"
-
-The experience should create **uncertainty**, not fear.
-
-Never imitate malware.
-
-Never trick users into believing their computer is actually compromised.
-
-Everything must feel playful, cinematic, and intentional.
+Not an animation showcase.
 
 ---
 
-# Core Story
+# MASTER EXPERIENCE FLOW
 
-The website is not loading.
-
-It is waking up.
-
-The visitor accidentally arrived during that awakening.
-
-The website gradually becomes aware of the visitor before finally introducing itself.
-
-The portfolio is simply what exists after reality stabilizes.
+## Reality Breach v1
 
 ---
 
-# Emotional Timeline
+# ACT 1 — ARRIVAL
 
-## Phase 1
+### Emotion
 
-Normal
+Comfort.
 
-↓
-
-## Phase 2
-
-Confusion
-
-↓
-
-## Phase 3
-
-Curiosity
-
-↓
-
-## Phase 4
-
-Interaction
-
-↓
-
-## Phase 5
-
-Escalation
-
-↓
-
-## Phase 6
-
-Silence
-
-↓
-
-## Phase 7
-
-Reveal
+The visitor should feel completely safe.
 
 ---
 
-# Design Principles
+### What happens
 
-## DO
-
-Create curiosity.
-
-Reward exploration.
-
-Keep interactions subtle.
-
-Use silence.
-
-Create anticipation.
-
-Animate with purpose.
-
-Every effect must tell part of the story.
-
----
-
-## DON'T
-
-Don't use:
-
-- Matrix effects
-- Hacker aesthetics
-- Green terminals
-- Glassmorphism
-- Floating blobs
-- Particle backgrounds
-- Typing animations
-- Random glitches
-- RGB gamer themes
-- Fake malware
-- Fake browser downloads
-- Fake password prompts
-- Loud jumpscares
-
-This is NOT a hacker website.
-
-It is a reality distortion experience.
-
----
-
-# Visual Style
-
-Minimal.
-
-Mostly monochrome.
-
-White.
-
-Black.
-
-Very soft gray.
-
-One accent color only.
-
-The cleaner the interface...
-
-…the more believable the breaches become.
-
----
-
-# Animation Philosophy
-
-Animations should almost never scream for attention.
-
-Instead they should make visitors question themselves.
-
-Example:
-
-Instead of shaking the screen...
-
-Move it 2 pixels.
-
-Instead of flashing...
-
-Delay a button by 150ms.
-
-Instead of glitching...
-
-Let text quietly rewrite itself.
-
-Subtle > Loud.
-
----
-
-# USER EXPERIENCE FLOW
-
----
-
-# PHASE 1
-
-## Arrival
-
-Visitor enters
+The visitor opens
 
 ```
 anas.dev
 ```
 
-Everything feels completely normal.
+White background.
 
-Minimal loading screen.
+Minimal loading spinner.
 
-Simple spinner.
+Small loading text.
 
-Nothing suspicious.
+```
+Initializing...
+```
 
-Duration:
+Everything feels ordinary.
 
-0.5–1.5 seconds.
+No music.
+
+No effects.
 
 ---
 
-Then...
+After about one second...
 
 The spinner freezes.
 
+The loading percentage appears.
+
+```
+0%
+
+11%
+
+23%
+
+31%
+
+34%
+```
+
+It stops.
+
+Nothing happens.
+
 ---
 
-# PHASE 2
+A Continue button fades in.
 
-## First Breach
+```
+Continue
+```
 
-Loading percentage begins moving backwards.
+Nothing suspicious.
 
-Example:
+The visitor clicks.
+
+---
+
+# ACT 2 — THE FIRST BREACH
+
+### Emotion
+
+Something is wrong.
+
+---
+
+Immediately after Continue...
+
+The percentage begins decreasing.
 
 ```
 34%
@@ -238,102 +125,123 @@ Example:
 
 ??
 
-...
 ```
 
-The visitor immediately realizes
-
-"This isn't a bug."
-
----
-
-Browser tab title changes.
-
-Example sequence:
+The loading text changes.
 
 ```
 Loading...
 
-Loading...
+↓
 
-...
+Searching...
+
+↓
+
+Recovering...
+
+↓
 
 Who are you?
 
-...
+↓
 
-Continue.
+...
 ```
 
----
-
-Favicon transitions.
+The favicon changes.
 
 Normal logo
 
 ↓
 
-Warning icon
+Warning triangle
 
 ↓
 
-Eye icon
+Eye
 
 ↓
 
-Personal logo
+Unknown symbol
 
-Small detail.
+↓
 
-Huge impact.
-
----
-
-# PHASE 3
-
-## Reality Drift
-
-Tiny impossible moments.
-
-Examples:
-
-### Cursor
-
-Cursor moves a few pixels.
-
-Only once.
-
-Enough to create doubt.
+Logo
 
 ---
 
-### Scroll
+The browser title changes.
 
-User scrolls.
+```
+Anas.dev
 
-Page follows.
+↓
 
-Then slightly corrects itself.
+Loading
 
-Almost like the website resisted.
+↓
+
+Recovering
+
+↓
+
+Identity Unknown
+
+↓
+
+Continue
+
+↓
+
+...
+```
+
+The loading screen fades.
 
 ---
 
-### Button
+# ACT 3 — FALSE STABILITY
 
-Continue button slides away.
+### Emotion
 
-Only once.
+Relief.
 
-Second attempt succeeds.
+The visitor thinks everything is working now.
 
 ---
 
-### Headings
+The landing page loads.
 
-Text quietly changes.
+Minimal.
 
-Example:
+Elegant.
+
+Large typography.
+
+```
+Hi.
+
+I'm Anas.
+```
+
+Below
+
+```
+Software Engineer
+```
+
+The visitor scrolls.
+
+The right side stays pinned.
+
+The left side scrolls naturally.
+
+Everything feels smooth.
+
+---
+
+The identity text slowly morphs.
 
 ```
 Software Engineer
@@ -348,95 +256,277 @@ Creator
 
 ↓
 
-No...
+Maker
+
+↓
+
+Dreamer
+
+↓
+
+...
+
+No.
 
 ↓
 
 Problem Solver
 ```
 
+The visitor thinks
+
+"Nice animation."
+
 ---
 
-### Layout Drift
+Then...
 
-Entire interface shifts
+The page scrolls itself.
 
-1–2 pixels.
+Just a little.
+
+Enough to make the visitor question themselves.
+
+---
+
+The layout shifts by a few pixels.
 
 Returns.
 
-Never explain it.
+Nothing dramatic.
 
 ---
 
-# PHASE 4
+Navigation briefly changes.
 
-## Awareness
+```
+Projects
 
-Website starts noticing the visitor.
+↓
 
-Examples.
+Archives
+
+↓
+
+Projects
+```
+
+Again...
+
+Very subtle.
 
 ---
 
-If user waits.
+# ACT 4 — REALITY INSTABILITY
+
+### Emotion
+
+Uncertainty.
+
+The visitor now understands
+
+The website itself is unstable.
+
+---
+
+The layout slowly begins drifting.
+
+Cards lose alignment.
+
+Margins change.
+
+Spacing stretches.
+
+The grid breaks.
+
+Images detach slightly.
+
+Typography becomes inconsistent.
+
+Everything looks like the interface is trying to repair itself while simultaneously falling apart.
+
+---
+
+The page becomes less responsive.
+
+Not frozen.
+
+Delayed.
+
+Almost hesitant.
+
+---
+
+A tiny status indicator appears.
+
+Top-right corner.
 
 ```
-Still here?
+Reality Integrity
 
-Good.
+100%
 ```
 
 ---
 
-If user moves mouse rapidly.
+It changes.
 
 ```
-Relax.
+94%
 
-I'm almost ready.
+88%
+
+81%
+
+72%
+
+...
 ```
+
+The visitor now has something to watch.
 
 ---
 
-If user repeatedly clicks.
+Small system windows begin appearing.
+
+Not browser tabs.
+
+Internal windows.
+
+Like your own operating system.
+
+Examples
 
 ```
-Patience.
+Archive Failure
+
+Memory Corruption
+
+Rendering Error
+
+Timeline Conflict
+
+Identity Missing
+
+Interface Exception
 ```
+
+Each contains
+
+```
+Integrity
+
+15
+
+14
+
+13
+
+...
+```
+
+Every few seconds
+
+One disappears.
+
+The total integrity drops.
+
+The screen becomes less stable.
 
 ---
 
-If idle.
+Fragments of system logs appear.
+
+Not AI.
+
+System recovery.
+
+Examples
 
 ```
-Thinking?
+Searching...
 
-Me too.
+Memory Missing...
+
+Visitor Detected...
+
+Loading Identity...
+
+Unknown...
+
+...
+
+Anas?
+
+...
+
+Recovering...
 ```
+
+These logs appear like fleeting thoughts, never filling the screen all at once.
 
 ---
 
-Never spam.
+# ACT 5 — COLLAPSE
 
-Maximum:
+### Emotion
 
-One message every 15–20 seconds.
+Everything breaks.
 
 ---
 
-# PHASE 5
-
-## Recovery
-
-Reality slowly repairs itself.
-
-Loading messages become
+Integrity reaches
 
 ```
-Restoring Interface...
+0%
+```
 
+Everything stops.
+
+Silence.
+
+Then...
+
+The entire interface collapses.
+
+Not with explosions.
+
+The layout simply cannot exist anymore.
+
+Cards separate.
+
+Typography loses structure.
+
+The grid dissolves.
+
+Everything folds inward.
+
+White.
+
+Silence.
+
+---
+
+# ACT 6 — RECONSTRUCTION
+
+### Emotion
+
+Hope.
+
+---
+
+White screen.
+
+Very quiet.
+
+System reconstruction begins.
+
+Messages appear one at a time.
+
+```
 Recovering Memory...
+
+Restoring Interface...
 
 Repairing Timeline...
 
@@ -445,368 +535,247 @@ Synchronizing...
 Reality Stable.
 ```
 
-Interface gradually becomes cleaner.
+No glitches.
 
-Animations become calmer.
+Everything becomes calmer.
 
-Movement disappears.
+The typography becomes cleaner with every line.
+
+The white background slowly brightens.
+
+---
+
+Then...
+
+Nothing.
 
 Silence.
 
+Two seconds.
+
 ---
 
-# PHASE 6
+# ACT 7 — SERENITY
 
-## Reveal
+### Emotion
 
-White screen.
+Relief.
+
+---
+
+The white fades.
+
+Rain.
+
+A peaceful Japanese-inspired scene.
+
+No UI.
+
+No buttons.
+
+No text.
+
+Only ambience.
+
+Rain.
+
+Wind.
+
+Water.
+
+Birds.
+
+The visitor finally breathes.
+
+After several seconds...
+
+A blinking cursor appears.
+
+```
+boot...
+```
 
 Pause.
 
-Fade in.
-
 ```
-Hi.
-
-I'm Anas.
-
-I build software people remember.
+Initializing Workspace...
 ```
 
-No flashy entrance.
+Pause.
 
-Confidence comes from simplicity.
+```
+Recovering Identity...
+```
+
+Pause.
+
+```
+Welcome back, Anas.
+```
+
+The screen fades.
 
 ---
 
-# PHASE 7
+# ACT 8 — THE DESKTOP
 
-## Portfolio
+### Emotion
 
-The portfolio now begins.
-
-Navigation should never use normal names.
-
-Instead use
-
-```
-Recovered Files
-
-Recovered Projects
-
-Recovered Systems
-
-Recovered Timeline
-
-Recovered Experiments
-
-Recovered Contact
-```
-
-Everything supports the story.
+Curiosity.
 
 ---
 
-# Portfolio Sections
+Your operating system slowly boots.
 
-## Hero
+Not Windows.
+
+Not macOS.
+
+Entirely your own aesthetic.
+
+Calm.
 
 Minimal.
 
-Strong typography.
+Japanese-inspired.
 
-No paragraphs.
+Paper textures.
 
-One sentence.
+Soft gradients.
 
----
-
-## Projects
-
-Every project feels like recovered software.
-
-Each project opens like restoring an archived system.
-
-Not another card grid.
+Rain ambience continues quietly.
 
 ---
 
-## About
+Applications appear one by one.
 
-Looks like recovered memories.
+Instead of
 
-Timeline reconstructed from fragments.
+```
+Projects
 
-Not a resume.
+About
+
+Skills
+```
+
+Use
+
+```
+Workspace
+
+Archives
+
+Experiments
+
+Journal
+
+Memory
+
+Ideas
+
+Terminal
+
+Garage
+
+Contact
+```
+
+Each application opens in its own elegant floating window.
+
+Nothing feels rushed.
+
+Everything feels intentional.
 
 ---
 
-## Skills
+# INTERACTION PHILOSOPHY
 
-Don't show percentages.
+Every interaction must answer
 
-Don't use bars.
+> Why is this happening?
 
-Instead show
+Never
 
-Systems mastered.
+"It looks cool."
 
-Languages learned.
+Always
 
-Problems solved.
+"It serves the story."
 
 ---
 
-# Motion Guidelines
+# MOTION PHILOSOPHY
 
-Everything uses easing.
+Motion should resemble breathing.
+
+Not dancing.
 
 Nothing bounces.
 
-Nothing spins endlessly.
+Nothing spins forever.
 
-Motion should feel cinematic.
+Everything accelerates gently.
 
-Not playful.
+Stops naturally.
 
-Use pauses.
+Waits.
 
-Silence creates tension.
+Then moves again.
 
----
-
-# Sound Design (for Reels)
-
-Very important.
-
-Use:
-
-Keyboard clicks
-
-Low bass
-
-Subtle glitches
-
-Mechanical ambience
-
-Soft static
-
-Heartbeat-like percussion
-
-Silence before reveal
-
-Never use loud meme sounds.
+The pauses are as important as the animations.
 
 ---
 
-# Reel Structure
+# VISUAL PHILOSOPHY
 
-0–2 sec
+Chaos should never be loud.
 
-Normal browser
+The more subtle the corruption...
 
-↓
+The more believable it becomes.
 
-2–4 sec
-
-Reality begins breaking
-
-↓
-
-4–8 sec
-
-Website notices visitor
-
-↓
-
-8–12 sec
-
-Recovery begins
-
-↓
-
-12–15 sec
-
-Reveal
-
-↓
-
-15–20 sec
-
-One incredible interaction
-
-↓
-
-End
-
-Portfolio URL
+Reality should feel like it's quietly drifting apart rather than exploding.
 
 ---
 
-# Interaction Rules
+# AUDIO PHILOSOPHY (FOR REELS)
 
-Every interaction must satisfy:
+The soundtrack should mirror the emotional arc:
 
-1.
+* **Arrival:** Near silence with faint room tone.
+* **First Breach:** A low electronic hum begins.
+* **False Stability:** Soft mechanical clicks and subtle UI sounds.
+* **Instability:** Gentle distortion, rising tension, restrained—not cinematic explosions.
+* **Collapse:** Almost complete silence.
+* **Reconstruction:** Sparse piano notes or soft synth pads.
+* **Serenity:** Rain, distant wind, flowing water, and birds.
 
-Unexpected
-
-2.
-
-Understandable
-
-3.
-
-Story-driven
-
-If it exists only because it looks cool
-
-Delete it.
+The silence before the reveal is one of the most important parts.
 
 ---
 
-# Technical Stack
+# FINAL DESIGN PRINCIPLE
 
-Framework
+The visitor should never think:
 
-- Next.js (App Router)
+> "This developer knows animation."
 
-UI
+They should think:
 
-- React
-- Tailwind CSS
-
-Animation
-
-- Framer Motion
-
-Optional
-
-- GSAP (timeline-only)
-- Lenis (smooth scrolling)
-
-State
-
-- Zustand
-
-Icons
-
-- Lucide
-
-Fonts
-
-- Geist
-- Inter
-
-Deployment
-
-- Vercel
+> "I forgot I was looking at a portfolio."
 
 ---
 
-# Performance Goals
+## One final suggestion
 
-Lighthouse
+I would **not** build this as Version 1.0 all at once.
 
-95+
+Break it into milestones:
 
-Desktop
-
-60fps
-
-Mobile
-
-60fps
-
-Animation duration
-
-Mostly between
-
-200–700ms
-
-Never overanimate.
-
----
-
-# Success Metrics
-
-The website is successful if people comment:
-
-- "How did you build this?"
-- "I thought my browser broke."
-- "This is the coolest portfolio I've seen."
-- "I stayed way longer than I expected."
-
-The website failed if comments are:
-
-- "Nice GSAP."
-- "Cool animations."
-- "Looks like Apple."
-- "Looks like every Awwwards site."
-
----
-
-# Future Expansion (Version 2)
-
-After Version 1 is complete:
-
-Introduce Reality Portals.
-
-Each portal leads to another universe.
-
-Possible universes:
-
-- Windows XP
-- Blueprint
-- Pixel World
-- Notebook
-- Laboratory
-- Museum
-- Game Level
-- Operating System
-
-Each world represents one project.
-
-Do NOT build these until Reality Breach itself is exceptional.
-
----
-
-# Final Design Rule
-
-Whenever adding a feature ask:
-
-"Does this make someone stop scrolling?"
-
-If NO
-
-Delete it.
-
-Not
-
-"Does it look impressive?"
-
-Not
-
-"Can I code it?"
-
-Only
-
-"Would someone send this to a friend?"
-
-If the answer is yes,
-
-build it.
-
-If not,
-
-remove it.
-
----
-
-# Project Motto
-
-People don't share portfolios.
-
-People share experiences.
-
-Build an experience worth sharing.
+* **Milestone 1:** Arrival + First Breach.
+* **Milestone 2:** False Stability + Identity Morphing.
+* **Milestone 3:** Reality Instability + Internal System Windows.
+* **Milestone 4:** Collapse + Reconstruction.
+* **Milestone 5:** Serenity + Custom Desktop OS.
+* **Milestone 6:** Populate the desktop with your actual projects.
