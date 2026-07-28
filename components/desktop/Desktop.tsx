@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDesktopStore, type AppId } from "@/lib/desktop-store";
 import AppIcon from "./AppIcon";
@@ -13,9 +13,9 @@ import PlaceholderApp from "./apps/PlaceholderApp";
 /**
  * Act 8 — The Desktop.
  *
- * A calm, custom desktop environment. Japanese-inspired minimalism.
- * Rain continues quietly. Nine apps materialize one by one.
- * Each opens in a draggable floating window.
+ * A genuine custom OS environment. Japanese-inspired minimalism.
+ * Top menu bar with system indicators. Bottom dock with app icons.
+ * Rain continues quietly. Glassmorphism floating windows.
  */
 
 /* ——— App registry ——— */
@@ -29,8 +29,8 @@ interface AppDef {
 }
 
 const iconProps = {
-  width: 18,
-  height: 18,
+  width: 20,
+  height: 20,
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
@@ -43,13 +43,24 @@ const APPS: AppDef[] = [
   {
     id: "workspace",
     label: "Workspace",
-    title: "Workspace — Projects",
+    title: "Workspace",
     icon: (
       <svg {...iconProps}>
         <rect x="3" y="3" width="7" height="7" rx="1" />
         <rect x="14" y="3" width="7" height="7" rx="1" />
         <rect x="3" y="14" width="7" height="7" rx="1" />
         <rect x="14" y="14" width="7" height="7" rx="1" />
+      </svg>
+    ),
+  },
+  {
+    id: "terminal",
+    label: "Terminal",
+    title: "Terminal",
+    icon: (
+      <svg {...iconProps}>
+        <polyline points="4 17 10 11 4 5" />
+        <line x1="12" y1="19" x2="20" y2="19" />
       </svg>
     ),
   },
@@ -111,17 +122,6 @@ const APPS: AppDef[] = [
     ),
   },
   {
-    id: "terminal",
-    label: "Terminal",
-    title: "Terminal",
-    icon: (
-      <svg {...iconProps}>
-        <polyline points="4 17 10 11 4 5" />
-        <line x1="12" y1="19" x2="20" y2="19" />
-      </svg>
-    ),
-  },
-  {
     id: "garage",
     label: "Garage",
     title: "Garage",
@@ -145,8 +145,8 @@ const APPS: AppDef[] = [
   },
 ];
 
-/* ——— Rain (reduced density for desktop) ——— */
-const RAIN_COUNT = 25;
+/* ——— Rain (subtle desktop ambience) ——— */
+const RAIN_COUNT = 30;
 
 /* ——— Window content renderer ——— */
 function WindowContent({ app }: { app: AppDef }) {
@@ -162,18 +162,41 @@ function WindowContent({ app }: { app: AppDef }) {
   }
 }
 
+/* ——— Clock hook ——— */
+function useClock() {
+  const [time, setTime] = useState("");
+
+  useEffect(() => {
+    const update = () => {
+      setTime(
+        new Date().toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }),
+      );
+    };
+    update();
+    const iv = setInterval(update, 10_000);
+    return () => clearInterval(iv);
+  }, []);
+
+  return time;
+}
+
 export default function Desktop() {
   const windows = useDesktopStore((s) => s.windows);
+  const clock = useClock();
 
   // Generate rain drops once.
   const drops = useMemo(
     () =>
       Array.from({ length: RAIN_COUNT }, () => ({
         left: Math.random() * 100,
-        delay: Math.random() * 5,
-        duration: 2.2 + Math.random() * 1.6,
-        opacity: 0.08 + Math.random() * 0.18,
-        height: 12 + Math.random() * 18,
+        delay: Math.random() * 6,
+        duration: 2.4 + Math.random() * 1.8,
+        opacity: 0.06 + Math.random() * 0.14,
+        height: 14 + Math.random() * 20,
       })),
     [],
   );
@@ -182,14 +205,32 @@ export default function Desktop() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 1.8, ease: "easeInOut" }}
-      className="fixed inset-0 z-[130] overflow-hidden"
+      transition={{ duration: 1.6, ease: "easeInOut" }}
+      className="fixed inset-0 z-[130] flex flex-col overflow-hidden"
       style={{
         background:
-          "linear-gradient(180deg, #0d1117 0%, #161b22 45%, #1a2030 75%, #0d1117 100%)",
+          "linear-gradient(165deg, #0f1318 0%, #141a22 30%, #1a2232 60%, #151d2a 85%, #0d1117 100%)",
       }}
     >
-      {/* ——— Rain layer (subtle) ——— */}
+      {/* ——— Atmospheric layers ——— */}
+      {/* Warm ambient glow bottom-center */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 50% at 50% 90%, rgba(160,140,120,0.05) 0%, transparent 65%)",
+        }}
+      />
+      {/* Cool top-left accent */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 40% 35% at 15% 10%, rgba(100,140,180,0.04) 0%, transparent 60%)",
+        }}
+      />
+
+      {/* ——— Rain layer ——— */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         {drops.map((d, i) => (
           <span
@@ -206,18 +247,73 @@ export default function Desktop() {
         ))}
       </div>
 
-      {/* ——— Warm radial glow at bottom center ——— */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 40% at 50% 85%, rgba(180,160,140,0.04) 0%, transparent 70%)",
-        }}
-      />
+      {/* ——— Top menu bar ——— */}
+      <motion.div
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4, duration: 0.8, ease: "easeOut" }}
+        className="desktop-menubar relative z-50 flex shrink-0 items-center justify-between px-4 py-[7px]"
+      >
+        {/* Left: logo + menus */}
+        <div className="flex items-center gap-4">
+          <span className="text-[11px] font-semibold tracking-wide text-zinc-300">
+            anas<span className="text-zinc-500">.os</span>
+          </span>
+          <nav className="hidden items-center gap-3 sm:flex">
+            {["File", "Edit", "View", "Window"].map((item) => (
+              <span
+                key={item}
+                className="cursor-default text-[11px] text-zinc-500 transition-colors hover:text-zinc-300"
+              >
+                {item}
+              </span>
+            ))}
+          </nav>
+        </div>
 
-      {/* ——— Desktop icons (3x3 grid) ——— */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="grid grid-cols-3 gap-x-6 gap-y-4 sm:gap-x-10 sm:gap-y-6">
+        {/* Right: system indicators */}
+        <div className="flex items-center gap-3.5">
+          {/* Weather */}
+          <span className="hidden items-center gap-1 text-[10px] text-zinc-500 sm:flex">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25" />
+              <line x1="8" y1="16" x2="8" y2="20" />
+              <line x1="12" y1="18" x2="12" y2="22" />
+              <line x1="16" y1="16" x2="16" y2="20" />
+            </svg>
+            18°C
+          </span>
+          {/* Clock */}
+          <span className="text-[11px] font-medium tabular-nums text-zinc-400">
+            {clock}
+          </span>
+        </div>
+      </motion.div>
+
+      {/* ——— Desktop area (windows render here) ——— */}
+      <div className="relative flex-1">
+        {/* Window layer */}
+        <AnimatePresence>
+          {Object.values(windows).map((win) => {
+            const app = APPS.find((a) => a.id === win.id);
+            if (!app) return null;
+            return (
+              <DesktopWindow key={win.id} id={win.id} title={app.title}>
+                <WindowContent app={app} />
+              </DesktopWindow>
+            );
+          })}
+        </AnimatePresence>
+      </div>
+
+      {/* ——— Bottom dock ——— */}
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.8, duration: 0.9, ease: [0.25, 0.1, 0.25, 1] }}
+        className="relative z-50 flex shrink-0 justify-center pb-4"
+      >
+        <div className="desktop-dock flex items-end gap-1.5 rounded-2xl px-4 py-2.5 sm:gap-2">
           {APPS.map((app, i) => (
             <AppIcon
               key={app.id}
@@ -228,31 +324,6 @@ export default function Desktop() {
             />
           ))}
         </div>
-      </div>
-
-      {/* ——— Window layer ——— */}
-      <AnimatePresence>
-        {Object.values(windows).map((win) => {
-          const app = APPS.find((a) => a.id === win.id);
-          if (!app) return null;
-          return (
-            <DesktopWindow key={win.id} id={win.id} title={app.title}>
-              <WindowContent app={app} />
-            </DesktopWindow>
-          );
-        })}
-      </AnimatePresence>
-
-      {/* ——— Minimal status bar (bottom) ——— */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2.2, duration: 1.2 }}
-        className="absolute bottom-4 left-0 right-0 flex justify-center"
-      >
-        <span className="text-[9px] font-medium tracking-[0.3em] text-zinc-700 uppercase select-none">
-          anas.dev
-        </span>
       </motion.div>
     </motion.div>
   );

@@ -109,3 +109,97 @@ body {
   90%  { opacity: 1; }
   100% { transform: translateY(105vh); opacity: 0; }
 }
+
+/* ————— Act 8 — The Desktop OS ————— */
+
+/* Top menu bar: subtle frosted strip */
+.desktop-menubar {
+  background: rgba(13, 17, 23, 0.55);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Bottom dock: elevated glass shelf */
+.desktop-dock {
+  background: rgba(20, 25, 34, 0.6);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Dock icon tile */
+.dock-icon {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.group:hover .dock-icon {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.3),
+    0 0 12px rgba(160, 180, 220, 0.08);
+}
+
+/* Floating window: deep glassmorphism */
+.desktop-window {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(16, 20, 28, 0.82);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.55),
+    0 8px 24px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Window title bar */
+.desktop-titlebar {
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  position: relative;
+}
+
+/* macOS-style window control dots */
+.window-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.window-dot-close {
+  background: #ff5f57;
+  border: 1px solid #e0443e;
+}
+.window-dot-close:hover {
+  background: #ff3b30;
+  box-shadow: 0 0 6px rgba(255, 59, 48, 0.4);
+}
+
+.window-dot-minimize {
+  background: #febc2e;
+  border: 1px solid #dea123;
+}
+.window-dot-minimize:hover {
+  background: #f5a623;
+  box-shadow: 0 0 6px rgba(254, 188, 46, 0.4);
+}
+
+.window-dot-maximize {
+  background: #28c840;
+  border: 1px solid #1aab29;
+}
+.window-dot-maximize:hover {
+  background: #1db954;
+  box-shadow: 0 0 6px rgba(40, 200, 64, 0.4);
+}

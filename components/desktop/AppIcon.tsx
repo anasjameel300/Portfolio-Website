@@ -4,8 +4,8 @@ import { motion } from "framer-motion";
 import { useDesktopStore, type AppId } from "@/lib/desktop-store";
 
 /**
- * AppIcon — a single desktop icon with minimal line-art SVG,
- * label, hover glow, and staggered entrance animation.
+ * AppIcon — a dock-style icon with tooltip on hover,
+ * active indicator dot, and smooth entrance animation.
  */
 
 interface AppIconProps {
@@ -17,28 +17,54 @@ interface AppIconProps {
 
 export default function AppIcon({ id, label, index, icon }: AppIconProps) {
   const openWindow = useDesktopStore((s) => s.openWindow);
+  const restoreWindow = useDesktopStore((s) => s.restoreWindow);
+  const win = useDesktopStore((s) => s.windows[id]);
+
+  const isOpen = !!win;
+  const isMinimized = win?.minimized ?? false;
+
+  const handleClick = () => {
+    if (isMinimized) {
+      restoreWindow(id);
+    } else {
+      openWindow(id);
+    }
+  };
 
   return (
     <motion.button
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 20, scale: 0.8 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{
-        duration: 0.6,
-        delay: 0.8 + index * 0.12,
+        duration: 0.5,
+        delay: 1.0 + index * 0.08,
         ease: [0.25, 0.1, 0.25, 1],
       }}
-      onClick={() => openWindow(id)}
-      className="group flex flex-col items-center gap-2 rounded-xl px-3 py-3 transition-colors hover:bg-white/[0.04] focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-600"
+      onClick={handleClick}
+      className="group relative flex flex-col items-center focus:outline-none"
     >
-      {/* Icon container with hover glow */}
-      <div className="relative flex h-11 w-11 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-400 transition-all duration-300 group-hover:scale-[1.04] group-hover:border-white/[0.15] group-hover:text-zinc-200 group-hover:shadow-[0_0_16px_rgba(160,180,220,0.12)]">
+      {/* Tooltip */}
+      <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/[0.08] bg-zinc-900/90 px-2.5 py-1 text-[10px] font-medium text-zinc-300 opacity-0 shadow-lg backdrop-blur-sm transition-all duration-200 group-hover:-top-10 group-hover:opacity-100">
+        {label}
+      </span>
+
+      {/* Icon tile */}
+      <div
+        className={`dock-icon relative flex h-11 w-11 items-center justify-center transition-all duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.08] group-active:scale-95 ${
+          isOpen && !isMinimized ? "text-zinc-200" : "text-zinc-400"
+        }`}
+      >
         {icon}
       </div>
 
-      {/* Label */}
-      <span className="text-[10px] font-medium tracking-wide text-zinc-500 transition-colors duration-300 group-hover:text-zinc-300 select-none">
-        {label}
-      </span>
+      {/* Active indicator dot */}
+      <span
+        className={`mt-1 h-[3px] w-[3px] rounded-full transition-all duration-300 ${
+          isOpen
+            ? "bg-zinc-400/80"
+            : "bg-transparent"
+        }`}
+      />
     </motion.button>
   );
 }

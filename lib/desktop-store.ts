@@ -28,6 +28,8 @@ export interface WindowState {
   y: number;
   /** Stacking order — higher = in front. */
   z: number;
+  /** Minimized windows hide from the desktop but stay in the dock. */
+  minimized: boolean;
 }
 
 interface DesktopState {
@@ -40,6 +42,8 @@ interface DesktopState {
 
   openWindow: (id: AppId) => void;
   closeWindow: (id: AppId) => void;
+  minimizeWindow: (id: AppId) => void;
+  restoreWindow: (id: AppId) => void;
   focusWindow: (id: AppId) => void;
   setIconsReady: () => void;
 }
@@ -93,6 +97,7 @@ export const useDesktopStore = create<DesktopState>((set, get) => ({
       x: baseX + openCount * CASCADE_OFFSET,
       y: baseY + openCount * CASCADE_OFFSET,
       z,
+      minimized: false,
     };
 
     set({
@@ -105,6 +110,32 @@ export const useDesktopStore = create<DesktopState>((set, get) => ({
     const state = get();
     const { [id]: _, ...rest } = state.windows;
     set({ windows: rest });
+  },
+
+  minimizeWindow: (id) => {
+    const state = get();
+    const win = state.windows[id];
+    if (!win) return;
+    set({
+      windows: {
+        ...state.windows,
+        [id]: { ...win, minimized: true },
+      },
+    });
+  },
+
+  restoreWindow: (id) => {
+    const state = get();
+    const win = state.windows[id];
+    if (!win) return;
+    const z = state.zCounter + 1;
+    set({
+      windows: {
+        ...state.windows,
+        [id]: { ...win, minimized: false, z },
+      },
+      zCounter: z,
+    });
   },
 
   focusWindow: (id) => {
