@@ -16,8 +16,16 @@ export default function RealityIntegrity() {
   const act = useNarrativeStore((s) => s.act);
   const integrity = useNarrativeStore((s) => s.integrity);
   const dropIntegrity = useNarrativeStore((s) => s.dropIntegrity);
+  const startAct5 = useNarrativeStore((s) => s.startAct5);
   const [flickering, setFlickering] = useState(false);
   const prevIntegrity = useRef(integrity);
+
+  // When integrity reaches 0, trigger the collapse.
+  useEffect(() => {
+    if (act === 4 && integrity <= 0) {
+      startAct5();
+    }
+  }, [act, integrity, startAct5]);
 
   // Flicker the number briefly whenever integrity drops.
   useEffect(() => {
@@ -37,22 +45,22 @@ export default function RealityIntegrity() {
     let active = true;
 
     const schedule = () => {
-      // Below 15%, drops accelerate — setting up Act 5 collapse.
       const current = useNarrativeStore.getState().integrity;
-      const baseDelay = current <= 15 ? 1_800 : current <= 40 ? 3_200 : 4_500;
-      const jitter = Math.random() * 2_500;
+      // Faster decay: shorter delays, bigger drops as it falls.
+      const baseDelay = current <= 15 ? 900 : current <= 40 ? 1_800 : current <= 70 ? 2_800 : 3_500;
+      const jitter = Math.random() * 1_500;
       const delay = baseDelay + jitter;
 
       setTimeout(() => {
         if (!active) return;
-        const drop = current <= 15 ? 3 + Math.random() * 4 : 2 + Math.random() * 4;
+        const drop = current <= 15 ? 4 + Math.random() * 5 : current <= 40 ? 3 + Math.random() * 4 : 2 + Math.random() * 3;
         dropIntegrity(Math.round(drop));
         schedule();
       }, delay);
     };
 
-    // Initial pause before the first drop — let the meter breathe.
-    const initial = setTimeout(schedule, 2_000);
+    // Brief pause before the first drop.
+    const initial = setTimeout(schedule, 1_500);
 
     return () => {
       active = false;

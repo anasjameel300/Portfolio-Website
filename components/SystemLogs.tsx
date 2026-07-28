@@ -47,6 +47,12 @@ export default function SystemLogs() {
     const showNext = () => {
       if (!active) return;
 
+      // Only show logs once integrity drops below 80%.
+      if (useNarrativeStore.getState().integrity >= 80) {
+        setTimeout(showNext, 2_000);
+        return;
+      }
+
       const text = LOG_MESSAGES[msgIndex.current % LOG_MESSAGES.length];
       msgIndex.current++;
 

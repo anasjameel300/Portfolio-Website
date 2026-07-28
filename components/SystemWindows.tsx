@@ -128,17 +128,19 @@ export default function SystemWindows() {
       const delay = 5_000 + Math.random() * 4_000;
       setTimeout(() => {
         if (!active) return;
-        spawn();
+        // Only spawn windows once integrity drops below 75%.
+        if (useNarrativeStore.getState().integrity < 75) {
+          spawn();
+        }
         schedule();
       }, delay);
     };
 
-    // First window appears after a brief pause.
+    // First window appears only after integrity has dropped.
     const initial = setTimeout(() => {
       if (!active) return;
-      spawn();
       schedule();
-    }, 3_000);
+    }, 4_000);
 
     return () => {
       active = false;

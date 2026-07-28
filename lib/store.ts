@@ -17,7 +17,7 @@ export interface SystemWindow {
 
 interface NarrativeState {
   /** Current narrative act (post-landing). */
-  act: 3 | 4;
+  act: 3 | 4 | 5;
   /** Reality integrity percentage (100 → 0). */
   integrity: number;
   /** Active system error windows. */
@@ -26,6 +26,7 @@ interface NarrativeState {
   logFragment: string | null;
 
   startAct4: () => void;
+  startAct5: () => void;
   setIntegrity: (v: number) => void;
   dropIntegrity: (amount: number) => void;
   addWindow: (w: SystemWindow) => void;
@@ -40,6 +41,8 @@ export const useNarrativeStore = create<NarrativeState>((set) => ({
   logFragment: null,
 
   startAct4: () => set({ act: 4 }),
+
+  startAct5: () => set({ act: 5, windows: [], logFragment: null }),
 
   setIntegrity: (v) => set({ integrity: Math.max(0, Math.min(100, v)) }),
 

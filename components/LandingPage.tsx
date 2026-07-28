@@ -102,7 +102,7 @@ function useLocalTime() {
   return time;
 }
 
-export default function LandingPage() {
+export default function LandingPage({ collapsing = false }: { collapsing?: boolean }) {
   const [projectsLabel, setProjectsLabel] = useState("Projects");
   const [navGlitch, setNavGlitch] = useState(false);
   const [shaking, setShaking] = useState(false);
@@ -125,16 +125,23 @@ export default function LandingPage() {
     ? integrity > 70 ? 1 : integrity > 40 ? 2 : 3
     : 0;
   const isBreaking = act === 4;
+  // Stagger: layout breaks start below 85%, text corruption below 65%.
+  const breakActive = isBreaking && integrity < 85;
+  const corruptActive = isBreaking && integrity < 65;
 
-  // Act 4 clock corruption: the time dissolves into questions.
+  // Act 4 clock corruption: the time dissolves into questions (starts below 70%).
   useEffect(() => {
     if (!isBreaking) return;
     let alive = true;
     const cycle = () => {
       if (!alive) return;
+      // Only corrupt the clock once integrity drops below 70%.
+      if (useNarrativeStore.getState().integrity >= 70) {
+        setTimeout(cycle, 2_000);
+        return;
+      }
       const show = CLOCK_CORRUPTIONS[Math.floor(Math.random() * CLOCK_CORRUPTIONS.length)];
       setClockCorrupt(show);
-      // Hold corrupt value, then briefly show real time, then corrupt again.
       setTimeout(() => {
         if (!alive) return;
         setClockCorrupt(null);
@@ -146,11 +153,11 @@ export default function LandingPage() {
   }, [isBreaking]);
 
   // Per-element collapse transforms — each breaks independently and stays stuck.
-  const breakCaps = useBreakTransform(1, isBreaking, driftIntensity);
-  const breakJourney = useBreakTransform(2, isBreaking, driftIntensity);
-  const breakProjects = useBreakTransform(3, isBreaking, driftIntensity);
-  const breakPanel = useBreakTransform(4, isBreaking, driftIntensity);
-  const breakImage = useBreakTransform(7, isBreaking, driftIntensity);
+  const breakCaps = useBreakTransform(1, breakActive, driftIntensity);
+  const breakJourney = useBreakTransform(2, breakActive, driftIntensity);
+  const breakProjects = useBreakTransform(3, breakActive, driftIntensity);
+  const breakPanel = useBreakTransform(4, breakActive, driftIntensity);
+  const breakImage = useBreakTransform(7, breakActive, driftIntensity);
 
   // ————— Idle detection —————
   // The uncanny questions only surface when the visitor stops moving — the
@@ -294,8 +301,16 @@ export default function LandingPage() {
   return (
     <motion.main
       initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 1.4, ease: "easeOut" }}
+      animate={
+        collapsing
+          ? { opacity: 0, scale: 0.92, rotate: 0.8, y: 30 }
+          : { opacity: 1, scale: 1, rotate: 0, y: 0 }
+      }
+      transition={
+        collapsing
+          ? { duration: 3.5, ease: [0.55, 0, 0.1, 1] }
+          : { duration: 1.4, ease: "easeOut" }
+      }
       className={`min-h-screen bg-white text-zinc-900 dark:bg-[#0a0a0a] dark:text-zinc-100 selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-900 ${
         act === 4 ? "act4-hesitation" : ""
       }`}
@@ -398,10 +413,10 @@ export default function LandingPage() {
                 <GlitchText text="About" alternates={TITLE_GLITCHES.about} active={corruptionStarted} idle={idle} act={act} integrity={integrity} />
               </p>
               <p className="mt-6 max-w-xl text-2xl leading-snug tracking-tight text-zinc-800 dark:text-zinc-200 md:text-3xl">
-                <CorruptText active={isBreaking} integrity={integrity}>I prefer shipping products over just writing code.</CorruptText>
+                <CorruptText active={corruptActive} integrity={integrity}>I prefer shipping products over just writing code.</CorruptText>
               </p>
               <p className="mt-6 max-w-xl leading-relaxed text-zinc-500 dark:text-zinc-400">
-                <CorruptText active={isBreaking} integrity={integrity}>I build cross-platform mobile ecosystems and care about the business side of deployment — from Kotlin roots on native Android to a modern React Native, React, and Next.js stack. Lately I&rsquo;m fascinated by deep learning and model training, and I was shortlisted for the Smart India Hackathon.</CorruptText>
+                <CorruptText active={corruptActive} integrity={integrity}>I build cross-platform mobile ecosystems and care about the business side of deployment — from Kotlin roots on native Android to a modern React Native, React, and Next.js stack. Lately I&rsquo;m fascinated by deep learning and model training, and I was shortlisted for the Smart India Hackathon.</CorruptText>
               </p>
             </motion.div>
 
@@ -439,7 +454,7 @@ export default function LandingPage() {
                     <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">{cap.n}</span>
                     <h3 className="mt-3 text-lg font-medium tracking-tight">{cap.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                      <CorruptText active={isBreaking} integrity={integrity}>{cap.body}</CorruptText>
+                      <CorruptText active={corruptActive} integrity={integrity}>{cap.body}</CorruptText>
                     </p>
                   </div>
                 ))}
@@ -469,7 +484,7 @@ export default function LandingPage() {
                     <span className="absolute -left-[29px] top-1.5 h-2 w-2 rounded-full border border-zinc-300 bg-white dark:border-zinc-600 dark:bg-[#0a0a0a]" />
                     <h3 className="text-base font-medium tracking-tight">{item.phase}</h3>
                     <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                      <CorruptText active={isBreaking} integrity={integrity}>{item.body}</CorruptText>
+                      <CorruptText active={corruptActive} integrity={integrity}>{item.body}</CorruptText>
                     </p>
                   </li>
                 ))}
@@ -519,7 +534,7 @@ export default function LandingPage() {
                       </div>
                     </div>
                     <p className="mt-3 max-w-lg px-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400 md:px-4 md:pl-[4.5rem]">
-                      <CorruptText active={isBreaking} integrity={integrity}>{project.description}</CorruptText>
+                      <CorruptText active={corruptActive} integrity={integrity}>{project.description}</CorruptText>
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2 px-2 md:px-4 md:pl-[4.5rem]">
                       {project.stack.map(tech => (
@@ -549,7 +564,7 @@ export default function LandingPage() {
                 <GlitchText text="Contact" alternates={TITLE_GLITCHES.contact} active={corruptionStarted} idle={idle} act={act} integrity={integrity} />
               </p>
               <p className="mt-6 max-w-xl text-2xl leading-snug tracking-tight text-zinc-800 dark:text-zinc-200 md:text-3xl">
-                <CorruptText active={isBreaking} integrity={integrity}>Let&rsquo;s build something incredible together.</CorruptText>
+                <CorruptText active={corruptActive} integrity={integrity}>Let&rsquo;s build something incredible together.</CorruptText>
               </p>
               <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 font-mono text-sm">
                 {[
