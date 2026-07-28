@@ -170,8 +170,8 @@ body {
 
 /* macOS-style window control dots */
 .window-dot {
-  width: 11px;
-  height: 11px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   transition: all 0.15s ease;
   cursor: pointer;

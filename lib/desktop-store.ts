@@ -51,13 +51,13 @@ interface DesktopState {
 /** Fixed sizes per app (width x height). */
 const APP_SIZES: Record<AppId, { width: number; height: number }> = {
   workspace: { width: 640, height: 480 },
-  archives: { width: 380, height: 280 },
-  experiments: { width: 380, height: 280 },
-  journal: { width: 380, height: 280 },
-  memory: { width: 380, height: 280 },
-  ideas: { width: 380, height: 280 },
+  archives: { width: 520, height: 420 },
+  experiments: { width: 500, height: 400 },
+  journal: { width: 520, height: 440 },
+  memory: { width: 460, height: 380 },
+  ideas: { width: 520, height: 420 },
   terminal: { width: 560, height: 400 },
-  garage: { width: 380, height: 280 },
+  garage: { width: 500, height: 400 },
   contact: { width: 400, height: 360 },
 };
 

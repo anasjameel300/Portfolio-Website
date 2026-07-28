@@ -56,7 +56,7 @@ export default function DesktopWindow({ id, title, children }: DesktopWindowProp
         className="desktop-titlebar flex shrink-0 cursor-grab items-center justify-between px-4 py-2 active:cursor-grabbing"
       >
         {/* Window controls (left side, macOS-style) */}
-        <div className="flex items-center gap-[7px]">
+        <div className="flex items-center gap-2">
           {/* Close */}
           <button
             onClick={(e) => { e.stopPropagation(); closeWindow(id); }}
@@ -85,7 +85,7 @@ export default function DesktopWindow({ id, title, children }: DesktopWindowProp
         </span>
 
         {/* Right spacer for symmetry */}
-        <div className="w-[52px]" />
+        <div className="w-[62px]" />
       </div>
 
       {/* Content */}
