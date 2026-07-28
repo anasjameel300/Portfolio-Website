@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 /**
  * JournalApp — functional note-taking / journaling app.
@@ -47,6 +48,8 @@ export default function JournalApp() {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const [undoEntry, setUndoEntry] = useState<JournalEntry | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Load from localStorage on mount.
   useEffect(() => {
@@ -98,18 +101,31 @@ export default function JournalApp() {
 
   const deleteEntry = useCallback(
     (id: string) => {
+      const deleted = entries.find((e) => e.id === id);
+      if (!deleted) return;
       setEntries((prev) => prev.filter((e) => e.id !== id));
       if (activeId === id) {
         setActiveId(null);
         setTitle("");
         setBody("");
       }
+      // Show undo toast.
+      setUndoEntry(deleted);
+      if (undoTimer.current) clearTimeout(undoTimer.current);
+      undoTimer.current = setTimeout(() => setUndoEntry(null), 3000);
     },
-    [activeId],
+    [activeId, entries],
   );
 
+  const undoDelete = useCallback(() => {
+    if (!undoEntry) return;
+    setEntries((prev) => [undoEntry, ...prev]);
+    setUndoEntry(null);
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+  }, [undoEntry]);
+
   return (
-    <div className="flex h-full">
+    <div className="relative flex h-full">
       {/* Sidebar — entry list */}
       <div className="flex w-[168px] shrink-0 flex-col border-r border-black/[0.06] bg-black/[0.02]">
         <div className="flex items-center justify-between px-3 py-2.5">
@@ -192,6 +208,26 @@ export default function JournalApp() {
           </div>
         )}
       </div>
+
+      {/* Undo toast */}
+      <AnimatePresence>
+        {undoEntry && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-lg bg-zinc-800 px-3 py-1.5 shadow-lg"
+          >
+            <span className="text-[10px] text-white/70">Entry deleted</span>
+            <button
+              onClick={undoDelete}
+              className="text-[10px] font-semibold text-emerald-400 transition-colors hover:text-emerald-300"
+            >
+              Undo
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

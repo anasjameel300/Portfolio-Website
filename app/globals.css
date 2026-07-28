@@ -167,39 +167,3 @@ body {
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
   position: relative;
 }
-
-/* macOS-style window control dots */
-.window-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  transition: all 0.15s ease;
-  cursor: pointer;
-}
-
-.window-dot-close {
-  background: #ff5f57;
-  border: 1px solid #e0443e;
-}
-.window-dot-close:hover {
-  background: #ff3b30;
-  box-shadow: 0 0 5px rgba(255, 59, 48, 0.35);
-}
-
-.window-dot-minimize {
-  background: #febc2e;
-  border: 1px solid #dea123;
-}
-.window-dot-minimize:hover {
-  background: #f5a623;
-  box-shadow: 0 0 5px rgba(254, 188, 46, 0.35);
-}
-
-.window-dot-maximize {
-  background: #28c840;
-  border: 1px solid #1aab29;
-}
-.window-dot-maximize:hover {
-  background: #1db954;
-  box-shadow: 0 0 5px rgba(40, 200, 64, 0.35);
-}

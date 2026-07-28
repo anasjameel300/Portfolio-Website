@@ -7,9 +7,9 @@ import { useDesktopStore, type AppId } from "@/lib/desktop-store";
 /**
  * DesktopWindow — a draggable, glassmorphism floating window.
  *
- * Fixed size per app. Drag via title bar. Three window controls
- * (minimize, maximize, close) in the top-right corner.
- * Open/close animated with scale + opacity. Clicking brings to front.
+ * Fixed size per app. Drag via title bar. Single close button (×)
+ * on the right. Open/close animated with scale + opacity.
+ * Clicking brings to front.
  */
 
 interface DesktopWindowProps {
@@ -21,7 +21,6 @@ interface DesktopWindowProps {
 export default function DesktopWindow({ id, title, children }: DesktopWindowProps) {
   const win = useDesktopStore((s) => s.windows[id]);
   const closeWindow = useDesktopStore((s) => s.closeWindow);
-  const minimizeWindow = useDesktopStore((s) => s.minimizeWindow);
   const focusWindow = useDesktopStore((s) => s.focusWindow);
   const dragControls = useDragControls();
 
@@ -55,37 +54,23 @@ export default function DesktopWindow({ id, title, children }: DesktopWindowProp
         }}
         className="desktop-titlebar flex shrink-0 cursor-grab items-center justify-between px-4 py-2 active:cursor-grabbing"
       >
-        {/* Window controls (left side, macOS-style) */}
-        <div className="flex items-center gap-2">
-          {/* Close */}
-          <button
-            onClick={(e) => { e.stopPropagation(); closeWindow(id); }}
-            onPointerDown={(e) => e.stopPropagation()}
-            className="window-dot window-dot-close"
-            aria-label={`Close ${title}`}
-          />
-          {/* Minimize */}
-          <button
-            onClick={(e) => { e.stopPropagation(); minimizeWindow(id); }}
-            onPointerDown={(e) => e.stopPropagation()}
-            className="window-dot window-dot-minimize"
-            aria-label={`Minimize ${title}`}
-          />
-          {/* Maximize (decorative) */}
-          <button
-            onPointerDown={(e) => e.stopPropagation()}
-            className="window-dot window-dot-maximize"
-            aria-label={`Maximize ${title}`}
-          />
-        </div>
-
         {/* Title */}
-        <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 text-[11px] font-medium tracking-wide text-zinc-600/90 select-none">
+        <span className="pointer-events-none text-[11px] font-medium tracking-wide text-zinc-600/90 select-none">
           {title}
         </span>
 
-        {/* Right spacer for symmetry */}
-        <div className="w-[62px]" />
+        {/* Close button */}
+        <button
+          onClick={(e) => { e.stopPropagation(); closeWindow(id); }}
+          onPointerDown={(e) => e.stopPropagation()}
+          className="flex h-5 w-5 items-center justify-center rounded-md text-zinc-400 transition-all hover:bg-black/[0.06] hover:text-zinc-700 active:scale-90"
+          aria-label={`Close ${title}`}
+        >
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+            <line x1="1" y1="1" x2="9" y2="9" />
+            <line x1="9" y1="1" x2="1" y2="9" />
+          </svg>
+        </button>
       </div>
 
       {/* Content */}

@@ -4,8 +4,9 @@ import { useState } from "react";
 
 /**
  * MemoryApp — memory fragments viewer.
- * A reflective collection of moments, quotes, and milestones.
- * Fits the narrative theme of identity and reconstruction.
+ * Visual identity: dreamy reverie. Flowing vertical scroll, generous
+ * whitespace, larger text for quotes, soft violet gradients.
+ * Feels like reading someone's private journal by candlelight.
  */
 
 interface MemoryFragment {
@@ -27,7 +28,7 @@ const FRAGMENTS: MemoryFragment[] = [
   {
     id: "mem-2",
     type: "quote",
-    text: "\"The best way to predict the future is to build it.\" — Alan Kay",
+    text: "The best way to predict the future is to build it.",
     date: "2020",
     mood: "resolve",
   },
@@ -55,7 +56,7 @@ const FRAGMENTS: MemoryFragment[] = [
   {
     id: "mem-6",
     type: "quote",
-    text: "\"Ship it. Perfection is the enemy of done.\" — every deadline ever",
+    text: "Ship it. Perfection is the enemy of done.",
     date: "2024",
     mood: "acceptance",
   },
@@ -75,94 +76,82 @@ const FRAGMENTS: MemoryFragment[] = [
   },
 ];
 
-const TYPE_ICONS: Record<MemoryFragment["type"], string> = {
-  moment: "◈",
-  quote: "❝",
-  milestone: "◆",
-};
-
-const TYPE_COLORS: Record<MemoryFragment["type"], string> = {
-  moment: "text-sky-500",
-  quote: "text-violet-500",
-  milestone: "text-amber-500",
+const TYPE_STYLES: Record<MemoryFragment["type"], { accent: string; bg: string }> = {
+  moment: { accent: "text-sky-400", bg: "from-sky-50/60" },
+  quote: { accent: "text-violet-400", bg: "from-violet-50/60" },
+  milestone: { accent: "text-amber-400", bg: "from-amber-50/60" },
 };
 
 export default function MemoryApp() {
   const [selected, setSelected] = useState<MemoryFragment | null>(null);
-  const [filter, setFilter] = useState<"all" | MemoryFragment["type"]>("all");
-
-  const filtered = filter === "all"
-    ? FRAGMENTS
-    : FRAGMENTS.filter((f) => f.type === filter);
 
   return (
-    <div className="flex h-full flex-col">
-      {/* Header */}
-      <div className="shrink-0 border-b border-black/[0.05] px-4 py-3">
-        <h2 className="text-xs font-semibold text-zinc-700">Memory Fragments</h2>
-        <div className="mt-2 flex gap-1.5">
-          {(["all", "moment", "quote", "milestone"] as const).map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium capitalize transition-colors ${
-                filter === f
-                  ? "bg-zinc-800 text-white"
-                  : "bg-black/[0.04] text-zinc-500 hover:bg-black/[0.07]"
-              }`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
+    <div className="flex h-full flex-col bg-gradient-to-b from-violet-50/40 to-white">
+      {/* Header — minimal, ethereal */}
+      <div className="shrink-0 px-5 pb-2 pt-4 text-center">
+        <h2 className="text-[13px] font-light tracking-[0.15em] text-zinc-500">
+          memory fragments
+        </h2>
+        <p className="mt-1 text-[9px] italic text-zinc-300">
+          {FRAGMENTS.length} moments preserved
+        </p>
       </div>
 
-      {/* Fragments grid */}
-      <div className="flex-1 overflow-y-auto p-3">
+      {/* Flowing scroll */}
+      <div className="flex-1 overflow-y-auto px-5 py-3">
         {selected ? (
-          /* Detail view */
-          <div className="flex h-full flex-col">
+          /* Detail — full immersion */
+          <div className="flex h-full flex-col items-center justify-center">
             <button
               onClick={() => setSelected(null)}
-              className="mb-3 self-start text-[10px] font-medium text-zinc-400 transition-colors hover:text-zinc-700"
+              className="mb-6 text-[10px] text-zinc-300 transition-colors hover:text-zinc-600"
             >
-              ← Back
+              ← drift back
             </button>
-            <div className="flex-1 rounded-xl bg-black/[0.02] p-4">
-              <div className="flex items-center gap-2">
-                <span className={`text-sm ${TYPE_COLORS[selected.type]}`}>
-                  {TYPE_ICONS[selected.type]}
-                </span>
-                <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-400">
-                  {selected.type} · {selected.date}
-                </span>
+            <div className="max-w-[280px] text-center">
+              <span className={`text-lg ${TYPE_STYLES[selected.type].accent}`}>
+                {selected.type === "quote" ? "❝" : selected.type === "milestone" ? "◆" : "◈"}
+              </span>
+              <p className="mt-4 text-[13px] font-light leading-[1.8] text-zinc-700">
+                {selected.type === "quote" ? `"${selected.text}"` : selected.text}
+              </p>
+              <div className="mt-6 flex items-center justify-center gap-3 text-[9px] text-zinc-300">
+                <span>{selected.date}</span>
+                <span>·</span>
+                <span className="italic">{selected.mood}</span>
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-zinc-700">
-                {selected.text}
-              </p>
-              <p className="mt-4 text-[10px] italic text-zinc-400">
-                mood: {selected.mood}
-              </p>
             </div>
           </div>
         ) : (
-          /* Grid view */
-          <div className="grid grid-cols-2 gap-2">
-            {filtered.map((frag) => (
-              <button
-                key={frag.id}
-                onClick={() => setSelected(frag)}
-                className="rounded-lg border border-black/[0.04] bg-white/50 p-3 text-left transition-all hover:border-black/[0.08] hover:shadow-sm"
-              >
-                <span className={`text-xs ${TYPE_COLORS[frag.type]}`}>
-                  {TYPE_ICONS[frag.type]}
-                </span>
-                <p className="mt-1.5 line-clamp-3 text-[10px] leading-relaxed text-zinc-600">
-                  {frag.text}
-                </p>
-                <p className="mt-2 text-[9px] text-zinc-300">{frag.date}</p>
-              </button>
-            ))}
+          /* Stream view — vertical flow, no grid */
+          <div className="space-y-4">
+            {FRAGMENTS.map((frag) => {
+              const style = TYPE_STYLES[frag.type];
+              const isQuote = frag.type === "quote";
+              return (
+                <button
+                  key={frag.id}
+                  onClick={() => setSelected(frag)}
+                  className={`block w-full rounded-xl bg-gradient-to-r ${style.bg} to-transparent p-4 text-left transition-all hover:shadow-sm`}
+                >
+                  {isQuote ? (
+                    <p className="text-center text-[12px] font-light italic leading-relaxed text-zinc-600">
+                      &ldquo;{frag.text}&rdquo;
+                    </p>
+                  ) : (
+                    <p className="text-[11px] leading-[1.7] text-zinc-600">
+                      {frag.text}
+                    </p>
+                  )}
+                  <div className={`mt-2 flex items-center gap-2 ${isQuote ? "justify-center" : ""}`}>
+                    <span className={`text-[9px] ${style.accent}`}>
+                      {frag.type === "quote" ? "❝" : frag.type === "milestone" ? "◆" : "◈"}
+                    </span>
+                    <span className="text-[8px] text-zinc-300">{frag.date}</span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

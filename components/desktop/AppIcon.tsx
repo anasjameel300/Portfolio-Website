@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { motion, useAnimationControls } from "framer-motion";
 import { useDesktopStore, type AppId } from "@/lib/desktop-store";
 
 /**
@@ -19,6 +20,31 @@ export default function AppIcon({ id, label, index, icon }: AppIconProps) {
   const openWindow = useDesktopStore((s) => s.openWindow);
   const restoreWindow = useDesktopStore((s) => s.restoreWindow);
   const win = useDesktopStore((s) => s.windows[id]);
+  const lastClosedId = useDesktopStore((s) => s.lastClosedId);
+  const lastClosedAt = useDesktopStore((s) => s.lastClosedAt);
+  const controls = useAnimationControls();
+  const prevClosedAt = useRef(0);
+
+  // Dock bounce when this app's window is closed.
+  useEffect(() => {
+    if (lastClosedId === id && lastClosedAt !== prevClosedAt.current) {
+      prevClosedAt.current = lastClosedAt;
+      controls.start({
+        y: [0, -10, 0, -5, 0],
+        transition: { duration: 0.5, ease: "easeOut" },
+      });
+    }
+  }, [lastClosedId, lastClosedAt, id, controls]);
+
+  // Entrance animation on mount.
+  useEffect(() => {
+    controls.start({
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: { duration: 0.5, delay: 1.0 + index * 0.08, ease: [0.25, 0.1, 0.25, 1] },
+    });
+  }, [controls, index]);
 
   const isOpen = !!win;
   const isMinimized = win?.minimized ?? false;
@@ -34,12 +60,7 @@ export default function AppIcon({ id, label, index, icon }: AppIconProps) {
   return (
     <motion.button
       initial={{ opacity: 0, y: 20, scale: 0.8 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{
-        duration: 0.5,
-        delay: 1.0 + index * 0.08,
-        ease: [0.25, 0.1, 0.25, 1],
-      }}
+      animate={controls}
       onClick={handleClick}
       className="group relative flex flex-col items-center focus:outline-none"
     >

@@ -39,6 +39,9 @@ interface DesktopState {
   zCounter: number;
   /** Whether the desktop icons have finished their entrance animation. */
   iconsReady: boolean;
+  /** Last closed window id + timestamp for dock bounce animation. */
+  lastClosedId: AppId | null;
+  lastClosedAt: number;
 
   openWindow: (id: AppId) => void;
   closeWindow: (id: AppId) => void;
@@ -68,6 +71,8 @@ export const useDesktopStore = create<DesktopState>((set, get) => ({
   windows: {},
   zCounter: 10,
   iconsReady: false,
+  lastClosedId: null,
+  lastClosedAt: 0,
 
   openWindow: (id) => {
     const state = get();
@@ -109,7 +114,7 @@ export const useDesktopStore = create<DesktopState>((set, get) => ({
   closeWindow: (id) => {
     const state = get();
     const { [id]: _, ...rest } = state.windows;
-    set({ windows: rest });
+    set({ windows: rest, lastClosedId: id, lastClosedAt: Date.now() });
   },
 
   minimizeWindow: (id) => {

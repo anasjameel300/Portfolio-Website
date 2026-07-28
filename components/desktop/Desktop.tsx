@@ -245,7 +245,7 @@ function MenuDropdown({
       <button
         onClick={onToggle}
         className={`rounded-md px-2 py-0.5 text-[11px] transition-colors ${
-          isOpen ? "bg-white/15 text-white" : "text-white/55 hover:text-white/85"
+          isOpen ? "bg-white/15 text-white" : "text-white/55 hover:bg-white/[0.06] hover:text-white/85"
         }`}
       >
         {menu.label}
@@ -335,6 +335,34 @@ function WeatherPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
+/* ——— Boot whisper — poetic onboarding moment ——— */
+function BootWhisper() {
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const t = setTimeout(() => setVisible(false), 5000);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 1.2 } }}
+          transition={{ delay: 2.2, duration: 1.0 }}
+          className="pointer-events-none absolute inset-0 z-[100] flex items-center justify-center"
+        >
+          <p className="text-[13px] font-light tracking-[0.2em] text-white/60">
+            the system is yours
+          </p>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 /* ——— Desktop icon (for non-dock apps) ——— */
 function DesktopIcon({ app, index }: { app: AppDef; index: number }) {
   const openWindow = useDesktopStore((s) => s.openWindow);
@@ -351,7 +379,7 @@ function DesktopIcon({ app, index }: { app: AppDef; index: number }) {
         isOpen ? "bg-white/[0.04]" : ""
       }`}
     >
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.07] text-white/70 shadow-sm transition-all group-hover:scale-105 group-hover:text-white">
+      <div className="dock-icon flex h-11 w-11 items-center justify-center text-white/70 transition-all group-hover:scale-105 group-hover:text-white">
         {app.icon}
       </div>
       <span className="text-[9px] font-medium text-white/60 group-hover:text-white/85">
@@ -370,7 +398,14 @@ export default function Desktop() {
   const [clockFormat, setClockFormat] = useState<ClockFormat>("12h");
   const [showWeather, setShowWeather] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [hinted, setHinted] = useState(false);
   const clock = useClock(clockFormat);
+
+  // One-time hint animation for interactive elements after 3.2s.
+  useEffect(() => {
+    const t = setTimeout(() => setHinted(true), 3200);
+    return () => clearTimeout(t);
+  }, []);
 
   const cycleClockFormat = useCallback(() => {
     setClockFormat((prev) => {
@@ -511,9 +546,12 @@ export default function Desktop() {
         <div className="flex items-center gap-3">
           {/* Weather */}
           <div className="relative hidden sm:block">
-            <button
+            <motion.button
               onClick={() => setShowWeather((v) => !v)}
-              className="flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[10px] text-white/55 transition-colors hover:bg-white/[0.08] hover:text-white/80"
+              initial={{ rotate: 0 }}
+              animate={hinted ? { rotate: [0, -8, 8, -4, 0] } : {}}
+              transition={{ duration: 0.6 }}
+              className="flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-0.5 text-[10px] text-white/55 transition-colors hover:bg-white/[0.08] hover:text-white/80"
             >
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                 <path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25" />
@@ -522,25 +560,31 @@ export default function Desktop() {
                 <line x1="16" y1="16" x2="16" y2="20" />
               </svg>
               18°C
-            </button>
+            </motion.button>
             <AnimatePresence>
               {showWeather && <WeatherPanel onClose={() => setShowWeather(false)} />}
             </AnimatePresence>
           </div>
 
           {/* Clock */}
-          <button
+          <motion.button
             onClick={cycleClockFormat}
-            className="rounded-md px-2 py-0.5 text-[11px] font-medium tabular-nums text-white/75 transition-colors hover:bg-white/[0.08] hover:text-white"
+            initial={{ scale: 1 }}
+            animate={hinted ? { scale: [1, 1.08, 1] } : {}}
+            transition={{ duration: 0.5 }}
+            className="cursor-pointer rounded-md px-2 py-0.5 text-[11px] font-medium tabular-nums text-white/75 transition-colors hover:bg-white/[0.08] hover:text-white"
             title="Click to change format"
           >
             {clock}
-          </button>
+          </motion.button>
         </div>
       </motion.div>
 
       {/* ——— Desktop area ——— */}
       <div className="relative flex-1">
+        {/* Boot whisper */}
+        <BootWhisper />
+
         {/* Desktop icons (left side) */}
         <div className="absolute left-3 top-4 flex flex-col gap-1">
           {desktopApps.map((app, i) => (
