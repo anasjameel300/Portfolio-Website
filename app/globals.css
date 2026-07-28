@@ -59,3 +59,17 @@ body {
 .animate-layout-shake {
   animation: layout-shake 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) 1;
 }
+
+/* ————— Act 4 — Reality Instability ————— */
+
+/* Input hesitation: the page becomes reluctant. Hover states lag slightly,
+   transitions feel heavy. Not frozen — just hesitant. */
+.act4-hesitation a,
+.act4-hesitation button,
+.act4-hesitation [role="button"] {
+  transition-delay: 180ms;
+}
+
+.act4-hesitation * {
+  scroll-behavior: auto;
+}

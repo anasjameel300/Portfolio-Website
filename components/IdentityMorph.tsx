@@ -29,18 +29,22 @@ interface IdentityMorphProps {
   start?: boolean;
   /** Increment to force an external re-scramble of the current word. */
   glitchTick?: number;
+  /** Fires once when the terminal word ("Problem Solver") is reached. */
+  onTerminal?: () => void;
 }
 
 export default function IdentityMorph({
   className = "",
   start = false,
   glitchTick = 0,
+  onTerminal,
 }: IdentityMorphProps) {
   const { segments, scrambleTo, textRef } = useScrambleText(MORPH_SEQUENCE[0].text);
   const [index, setIndex] = useState(0);
 
   const terminalTimerRef = useRef<NodeJS.Timeout | null>(null);
   const startedRef = useRef(false);
+  const terminalFiredRef = useRef(false);
 
   // Begin (once) and advance through the sequence after `start` flips true.
   useEffect(() => {
@@ -70,6 +74,12 @@ export default function IdentityMorph({
   // Terminal state: "Problem Solver" keeps randomly re-scrambling.
   useEffect(() => {
     if (!start || index !== MORPH_SEQUENCE.length - 1) return;
+
+    // Signal that the terminal identity has been reached (Act 4 trigger).
+    if (!terminalFiredRef.current) {
+      terminalFiredRef.current = true;
+      onTerminal?.();
+    }
 
     let active = true;
     const schedule = () => {
