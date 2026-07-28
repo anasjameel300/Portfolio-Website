@@ -1,203 +1,34 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useCallback, useEffect, useState } from "react";
+import LoadingSequence from "@/components/LoadingSequence";
+import LandingPage from "@/components/LandingPage";
 
-// Generic base64 SVGs to use until actual favicons are provided
-const ICONS = {
-  normal: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#27272a" /></svg>`,
-  warning: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">⚠️</text></svg>`,
-  eye: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">👁️</text></svg>`,
-  unknown: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">❓</text></svg>`,
-  personal: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#27272a" /><circle cx="50" cy="50" r="20" fill="#fff" /></svg>`
-};
-
-function setFavicon(svgString: string) {
-  const existingLinks = document.querySelectorAll("link[rel~='icon']");
-  existingLinks.forEach(link => link.remove());
-
-  const link = document.createElement("link");
-  link.rel = "icon";
-  link.type = "image/svg+xml";
-  link.href = `data:image/svg+xml,${encodeURIComponent(svgString)}`;
-  document.head.appendChild(link);
-}
-
+/**
+ * Experience orchestrator.
+ * Act 1 + 2 (Arrival / First Breach) → Act 3 (False Stability).
+ */
 export default function Home() {
-  const [phase, setPhase] = useState<"initializing" | "counting_up" | "waiting_continue" | "breach" | "fade_out">("initializing");
-  const [percentage, setPercentage] = useState<string>("0%");
-  const [loadingText, setLoadingText] = useState<string>("Initializing...");
-  const [showContinue, setShowContinue] = useState(false);
-  
-  const timeoutRefs = useRef<NodeJS.Timeout[]>([]);
+  const [act, setAct] = useState<"breach" | "landing">("breach");
 
+  // Lock scrolling during the loading/breach sequence, release for the landing
   useEffect(() => {
-    // Setup Phase 1: Arrival
-    setFavicon(ICONS.normal);
-    document.title = "anas.dev";
-
-    const freezeTimer = setTimeout(() => {
-      setPhase("counting_up");
-      
-      const countUpSequence = [
-        { p: "0%", delay: 0 },
-        { p: "11%", delay: 400 },
-        { p: "23%", delay: 900 },
-        { p: "31%", delay: 1300 },
-        { p: "34%", delay: 1600, showButton: true }, // Button appears earlier!
-        { p: "45%", delay: 2000 },
-        { p: "58%", delay: 2500 },
-        { p: "72%", delay: 3000 },
-        { p: "79%", delay: 3500 },
-        { p: "86%", delay: 4100 },
-        { p: "94%", delay: 4800 },
-        { p: "99%", delay: 5600 },
-      ];
-
-      countUpSequence.forEach(item => {
-        timeoutRefs.current.push(setTimeout(() => {
-          setPercentage(item.p);
-          if (item.showButton) {
-            setShowContinue(true);
-          }
-        }, item.delay));
-      });
-
-    }, 1200);
-
-    timeoutRefs.current.push(freezeTimer);
-
+    document.body.style.overflow = act === "breach" ? "hidden" : "";
     return () => {
-      timeoutRefs.current.forEach(clearTimeout);
+      document.body.style.overflow = "";
     };
+  }, [act]);
+
+  const handleBreachComplete = useCallback(() => {
+    // False stability: everything appears normal again
+    document.title = "anas.dev";
+    window.scrollTo(0, 0);
+    setAct("landing");
   }, []);
 
-  const handleContinue = () => {
-    // Clear all counting up timeouts so they don't interrupt the breach!
-    timeoutRefs.current.forEach(clearTimeout);
-    timeoutRefs.current = [];
+  if (act === "breach") {
+    return <LoadingSequence onComplete={handleBreachComplete} />;
+  }
 
-    setPhase("breach");
-    setShowContinue(false);
-
-    // 1. Loading percentage moving backwards dynamically based on when they clicked
-    let startVal = parseInt(percentage.replace('%', ''));
-    if (isNaN(startVal)) startVal = 99;
-    
-    const dynamicCountDown = [
-      { p: `${Math.max(1, Math.floor(startVal * 0.85))}%`, delay: 600 },
-      { p: `${Math.max(1, Math.floor(startVal * 0.7))}%`, delay: 1400 },
-      { p: `${Math.max(1, Math.floor(startVal * 0.55))}%`, delay: 2200 },
-      { p: `${Math.max(1, Math.floor(startVal * 0.35))}%`, delay: 3000 },
-      { p: `${Math.max(1, Math.floor(startVal * 0.2))}%`, delay: 3900 },
-      { p: `${Math.max(1, Math.floor(startVal * 0.05))}%`, delay: 4600 },
-      { p: "??", delay: 5200 }
-    ];
-
-    dynamicCountDown.forEach(item => {
-      timeoutRefs.current.push(setTimeout(() => {
-        setPercentage(item.p);
-      }, item.delay));
-    });
-
-    // 2. Loading text changes with depth/morphing at medium pace
-    const textSequence = [
-      { t: "Loading...", delay: 0 },
-      { t: "Searching...", delay: 1200 },
-      { t: "Recovering...", delay: 2400 },
-      { t: "Who are you?", delay: 3800 },
-      { t: "...", delay: 5200 }
-    ];
-
-    textSequence.forEach(item => {
-      timeoutRefs.current.push(setTimeout(() => {
-        setLoadingText(item.t);
-      }, item.delay));
-    });
-
-    // 3. Document Title changes
-    const titleSequence = [
-      { t: "Loading", delay: 1200 },
-      { t: "Recovering", delay: 2400 },
-      { t: "Identity Unknown", delay: 3800 },
-      { t: "Continue", delay: 5200 },
-      { t: "...", delay: 6000 }
-    ];
-
-    titleSequence.forEach(item => {
-      timeoutRefs.current.push(setTimeout(() => {
-        document.title = item.t;
-      }, item.delay));
-    });
-
-    // 4. Favicon changes
-    const faviconSequence = [
-      { icon: ICONS.warning, delay: 1200 },
-      { icon: ICONS.eye, delay: 2400 },
-      { icon: ICONS.unknown, delay: 3800 },
-      { icon: ICONS.personal, delay: 5200 }
-    ];
-
-    faviconSequence.forEach(item => {
-      timeoutRefs.current.push(setTimeout(() => {
-        setFavicon(item.icon);
-      }, item.delay));
-    });
-
-    // Fade out screen after breach
-    timeoutRefs.current.push(setTimeout(() => {
-      setPhase("fade_out");
-    }, 7000));
-  };
-
-  return (
-    <main className={`flex min-h-screen flex-col items-center justify-center bg-white dark:bg-[#0a0a0a] transition-opacity duration-1000 ${phase === "fade_out" ? "opacity-0" : "opacity-100"}`}>
-      <div className="flex flex-col items-center justify-center gap-6">
-        
-        {/* The Minimal Spinner */}
-        <div 
-          className="h-6 w-6 rounded-full border-[2px] border-zinc-200 border-t-zinc-900 dark:border-zinc-800 dark:border-t-zinc-100 animate-spin"
-          style={{ animationPlayState: phase === "initializing" ? "running" : "paused" }}
-        />
-
-        {/* Loading Text with Framer Motion Morphing */}
-        <div className="relative h-6 flex items-center justify-center font-mono text-sm tracking-wide text-zinc-900 dark:text-zinc-100">
-          <AnimatePresence mode="wait">
-            <motion.span
-              key={loadingText}
-              initial={{ opacity: 0, y: 5, filter: "blur(4px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -5, filter: "blur(4px)" }}
-              transition={{ duration: 0.6, ease: "easeInOut" }}
-              className="absolute whitespace-nowrap"
-            >
-              {loadingText}
-            </motion.span>
-          </AnimatePresence>
-        </div>
-        
-        {/* The Loading Percentage (Fades in during counting_up) */}
-        <div 
-          className={`h-6 flex items-center justify-center overflow-hidden font-mono text-base tracking-widest text-zinc-500 dark:text-zinc-500 transition-opacity duration-1000 ${
-            phase === "initializing" ? "opacity-0" : "opacity-100"
-          }`}
-        >
-          {percentage}
-        </div>
-
-        {/* Continue Button */}
-        <div className="h-10 mt-4 flex items-center justify-center">
-          <button
-            onClick={handleContinue}
-            className={`px-6 py-2 font-mono text-sm border border-zinc-300 dark:border-zinc-700 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-1000 ${
-              showContinue ? "opacity-100 translate-y-0 cursor-pointer" : "opacity-0 translate-y-2 pointer-events-none"
-            }`}
-          >
-            Continue
-          </button>
-        </div>
-
-      </div>
-    </main>
-  );
+  return <LandingPage />;
 }
