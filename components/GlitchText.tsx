@@ -21,7 +21,7 @@ interface GlitchTextProps {
   /** True when the visitor has stopped moving (reading / staring). */
   idle: boolean;
   /** Current narrative act. */
-  act?: 3 | 4 | 5 | 6 | 7;
+  act?: 3 | 4 | 5 | 6 | 7 | 8;
   /** Reality integrity (100–0). Drives stuck probability in Act 4. */
   integrity?: number;
   className?: string;
