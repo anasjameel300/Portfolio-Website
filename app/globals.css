@@ -73,3 +73,12 @@ body {
 .act4-hesitation * {
   scroll-behavior: auto;
 }
+
+/* ————— Act 6 — Reconstruction ————— */
+
+/* Gentle cinematic zoom on the background video. Gives the scene a
+   breathing, alive quality without any jarring motion. */
+@keyframes act6-slow-zoom {
+  0%   { transform: scale(1); }
+  100% { transform: scale(1.08); }
+}
