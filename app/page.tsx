@@ -5,6 +5,7 @@ import LoadingSequence from "@/components/LoadingSequence";
 import LandingPage from "@/components/LandingPage";
 import CollapseSequence from "@/components/CollapseSequence";
 import ReconstructionSequence from "@/components/ReconstructionSequence";
+import SerenityScene from "@/components/SerenityScene";
 import { useNarrativeStore } from "@/lib/store";
 
 /**
@@ -18,6 +19,7 @@ export default function Home() {
   >("breach");
   const narrativeAct = useNarrativeStore((s) => s.act);
   const startAct6 = useNarrativeStore((s) => s.startAct6);
+  const startAct7 = useNarrativeStore((s) => s.startAct7);
 
   // Derive the rendering phase: when the store hits Act 5 during landing, collapse.
   const phase = localPhase === "landing" && narrativeAct === 5 ? "collapse" : localPhase;
@@ -43,6 +45,12 @@ export default function Home() {
 
   const handleReconstructionComplete = useCallback(() => {
     setLocalPhase("serenity");
+    startAct7();
+  }, [startAct7]);
+
+  const handleSerenityComplete = useCallback(() => {
+    // Act 8 (The Desktop) will begin here.
+    setLocalPhase("void");
   }, []);
 
   if (phase === "breach") {
@@ -63,8 +71,12 @@ export default function Home() {
   }
 
   if (phase === "serenity") {
-    // Act 7 (Serenity) will begin here.
-    return <div className="fixed inset-0 bg-white" />;
+    return <SerenityScene onComplete={handleSerenityComplete} />;
+  }
+
+  if (phase === "void") {
+    // Act 8 (The Desktop) placeholder.
+    return <div className="fixed inset-0 bg-[#0d1117]" />;
   }
 
   return <LandingPage />;

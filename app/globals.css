@@ -82,3 +82,30 @@ body {
   0%   { transform: scale(1); }
   100% { transform: scale(1.08); }
 }
+
+/* ————— Act 7 — Serenity ————— */
+
+/* Rain drops: thin vertical streaks falling from above the viewport.
+   Calm, steady, meditative. Not a storm — a gentle shower. */
+.act7-raindrop {
+  position: absolute;
+  top: -40px;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(174, 194, 224, 0.5) 40%,
+    rgba(174, 194, 224, 0.15) 100%
+  );
+  border-radius: 0 0 1px 1px;
+  animation-name: act7-rain-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes act7-rain-fall {
+  0%   { transform: translateY(-40px); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateY(105vh); opacity: 0; }
+}
