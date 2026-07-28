@@ -80,7 +80,7 @@ export default function DesktopWindow({ id, title, children }: DesktopWindowProp
         </div>
 
         {/* Title */}
-        <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 text-[11px] font-medium tracking-wide text-zinc-400/90 select-none">
+        <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 text-[11px] font-medium tracking-wide text-zinc-600/90 select-none">
           {title}
         </span>
 

@@ -122,11 +122,13 @@ export default function TerminalApp() {
 
   return (
     <div
-      className="flex h-full flex-col font-mono text-xs"
+      className="flex h-full flex-col p-2 font-mono text-xs"
       onClick={focusInput}
     >
-      {/* Output area */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-3.5">
+      {/* Dark terminal surface inside the light window */}
+      <div className="flex flex-1 flex-col overflow-hidden rounded-lg bg-[#1a1d23] shadow-inner">
+        {/* Output area */}
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-3.5">
         {lines.map((line, i) => (
           <div key={i} className="whitespace-pre-wrap leading-relaxed">
             {line.type === "input" ? (
@@ -165,6 +167,7 @@ export default function TerminalApp() {
             />
           </span>
         </form>
+        </div>
       </div>
     </div>
   );

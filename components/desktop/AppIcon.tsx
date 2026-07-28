@@ -44,14 +44,14 @@ export default function AppIcon({ id, label, index, icon }: AppIconProps) {
       className="group relative flex flex-col items-center focus:outline-none"
     >
       {/* Tooltip */}
-      <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/[0.08] bg-zinc-900/90 px-2.5 py-1 text-[10px] font-medium text-zinc-300 opacity-0 shadow-lg backdrop-blur-sm transition-all duration-200 group-hover:-top-10 group-hover:opacity-100">
+      <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/[0.06] bg-black/70 px-2.5 py-1 text-[10px] font-medium text-white/85 opacity-0 shadow-xl backdrop-blur-md transition-all duration-200 group-hover:-top-10 group-hover:opacity-100">
         {label}
       </span>
 
       {/* Icon tile */}
       <div
         className={`dock-icon relative flex h-11 w-11 items-center justify-center transition-all duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.08] group-active:scale-95 ${
-          isOpen && !isMinimized ? "text-zinc-200" : "text-zinc-400"
+          isOpen && !isMinimized ? "text-white" : "text-white/60"
         }`}
       >
         {icon}
@@ -61,7 +61,7 @@ export default function AppIcon({ id, label, index, icon }: AppIconProps) {
       <span
         className={`mt-1 h-[3px] w-[3px] rounded-full transition-all duration-300 ${
           isOpen
-            ? "bg-zinc-400/80"
+            ? "bg-white/70"
             : "bg-transparent"
         }`}
       />
