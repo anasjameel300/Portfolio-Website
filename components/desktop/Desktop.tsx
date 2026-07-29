@@ -294,16 +294,17 @@ function DesktopIcon({ app, index }: { app: AppDef; index: number }) {
         className={`relative flex items-end justify-center transition-all duration-300 ease-out group-hover:-translate-y-1 ${
           isOpen ? "opacity-100" : "opacity-85 group-hover:opacity-100"
         }`}
+        style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.45))" }}
       >
         {/* Soft dark aura — guarantees legibility over any wallpaper */}
         <span className="object-aura pointer-events-none absolute -inset-2" />
-        <app.Object size={38} />
+        <app.Object size={42} />
       </div>
       {/* Contact shadow */}
       <span className="mt-[2px] h-[4px] w-6 rounded-[50%] bg-black/25 blur-[3px] transition-all duration-300 group-hover:w-5 group-hover:bg-black/15" />
       <span
-        className={`mt-1.5 text-[9px] font-medium transition-colors duration-300 ${
-          isOpen ? "" : "text-white/60 group-hover:text-white/90"
+        className={`mt-1.5 rounded-md bg-black/45 px-1.5 py-px text-[10.5px] font-medium backdrop-blur-[2px] transition-colors duration-300 ${
+          isOpen ? "" : "text-white/85 group-hover:text-white"
         }`}
         style={isOpen ? { color: "var(--accent)" } : undefined}
       >
