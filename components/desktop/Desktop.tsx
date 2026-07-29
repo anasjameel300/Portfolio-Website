@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { useDesktopStore, type AppId } from "@/lib/desktop-store";
+import { getWallpaper, type Wallpaper } from "@/lib/wallpapers";
 import { APP_OBJECTS } from "./DesktopObject";
 import AppIcon from "./AppIcon";
 import DesktopWindow from "./DesktopWindow";
@@ -15,6 +16,7 @@ import ExperimentsApp from "./apps/ExperimentsApp";
 import MemoryApp from "./apps/MemoryApp";
 import IdeasApp from "./apps/IdeasApp";
 import GarageApp from "./apps/GarageApp";
+import SettingsApp from "./apps/SettingsApp";
 
 /**
  * Act 8 — The Desktop.
@@ -46,12 +48,13 @@ const APPS: AppDef[] = [
   { id: "memory", label: "Memory", title: "Memory", Object: APP_OBJECTS.memory },
   { id: "ideas", label: "Ideas", title: "Ideas", Object: APP_OBJECTS.ideas },
   { id: "garage", label: "Garage", title: "Garage", Object: APP_OBJECTS.garage },
+  { id: "settings", label: "Settings", title: "Settings", Object: APP_OBJECTS.settings },
 ];
 
 /** Core apps shown in the dock. */
 const DOCK_APPS: AppId[] = ["workspace", "terminal", "journal", "contact"];
 /** Secondary apps shown as desktop icons. */
-const DESKTOP_APPS: AppId[] = ["archives", "experiments", "memory", "ideas", "garage"];
+const DESKTOP_APPS: AppId[] = ["archives", "experiments", "memory", "ideas", "garage", "settings"];
 
 /* ——— Window content renderer ——— */
 function WindowContent({ app }: { app: AppDef }) {
@@ -74,6 +77,8 @@ function WindowContent({ app }: { app: AppDef }) {
       return <IdeasApp />;
     case "garage":
       return <GarageApp />;
+    case "settings":
+      return <SettingsApp />;
     default:
       return null;
   }
@@ -149,8 +154,9 @@ function MenuDropdown({
       <button
         onClick={onToggle}
         className={`rounded-md px-2 py-0.5 text-[11px] transition-colors ${
-          isOpen ? "bg-white/15 text-white" : "text-white/55 hover:bg-white/[0.06] hover:text-white/85"
+          isOpen ? "text-white" : "text-white/55 hover:bg-white/[0.06] hover:text-white/85"
         }`}
+        style={isOpen ? { background: "var(--accent-soft)" } : undefined}
       >
         {menu.label}
       </button>
@@ -295,10 +301,67 @@ function DesktopIcon({ app, index }: { app: AppDef; index: number }) {
       </div>
       {/* Contact shadow */}
       <span className="mt-[2px] h-[4px] w-6 rounded-[50%] bg-black/25 blur-[3px] transition-all duration-300 group-hover:w-5 group-hover:bg-black/15" />
-      <span className="mt-1.5 text-[9px] font-medium text-white/60 transition-colors duration-300 group-hover:text-white/90">
+      <span
+        className={`mt-1.5 text-[9px] font-medium transition-colors duration-300 ${
+          isOpen ? "" : "text-white/60 group-hover:text-white/90"
+        }`}
+        style={isOpen ? { color: "var(--accent)" } : undefined}
+      >
         {app.label}
       </span>
     </motion.button>
+  );
+}
+
+/* ——— Wallpaper layer — crossfades between scenes ——— */
+function VideoWallpaper({ src, calm }: { src: string; calm: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  // Calm mode pauses the ambient loop; motion mode resumes it.
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (calm) v.pause();
+    else v.play().catch(() => {});
+  }, [calm, src]);
+
+  return (
+    <motion.video
+      ref={ref}
+      autoPlay={!calm}
+      muted
+      loop
+      playsInline
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 1.4, ease: "easeInOut" }}
+      className="absolute inset-0 h-full w-full object-cover"
+    >
+      <source src={src} type="video/mp4" />
+    </motion.video>
+  );
+}
+
+function WallpaperLayer({ wallpaper, calm }: { wallpaper: Wallpaper; calm: boolean }) {
+  return (
+    <AnimatePresence initial={false}>
+      {wallpaper.type === "video" ? (
+        <VideoWallpaper key={wallpaper.id} src={wallpaper.src} calm={calm} />
+      ) : (
+        <motion.img
+          key={wallpaper.id}
+          src={wallpaper.src}
+          alt=""
+          draggable={false}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.4, ease: "easeInOut" }}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -307,6 +370,16 @@ export default function Desktop() {
   const windows = useDesktopStore((s) => s.windows);
   const openWindow = useDesktopStore((s) => s.openWindow);
   const minimizeWindow = useDesktopStore((s) => s.minimizeWindow);
+  const wallpaperId = useDesktopStore((s) => s.wallpaperId);
+  const accentOverride = useDesktopStore((s) => s.accentOverride);
+  const glassOpacity = useDesktopStore((s) => s.glassOpacity);
+  const reducedMotion = useDesktopStore((s) => s.reducedMotion);
+  const cycleWallpaper = useDesktopStore((s) => s.cycleWallpaper);
+
+  const wallpaper = getWallpaper(wallpaperId);
+  const accent = accentOverride ?? wallpaper.accent;
+  // Manual overrides derive their own soft glow; wallpapers ship one.
+  const accentSoft = accentOverride ? `${accentOverride}73` : wallpaper.accentSoft;
 
   const [clockFormat, setClockFormat] = useState<ClockFormat>("12h");
   const [showWeather, setShowWeather] = useState(false);
@@ -377,6 +450,8 @@ export default function Desktop() {
     {
       label: "Settings",
       items: [
+        { label: "Open Settings", action: () => openWindow("settings") },
+        { separator: true, label: "" },
         { label: "Toggle Clock Format", action: cycleClockFormat },
         { label: "Weather Panel", action: () => setShowWeather((v) => !v) },
         { separator: true, label: "" },
@@ -395,22 +470,20 @@ export default function Desktop() {
   const desktopApps = APPS.filter((a) => DESKTOP_APPS.includes(a.id));
 
   return (
+    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}>
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 1.6, ease: "easeInOut" }}
       className="fixed inset-0 z-[130] flex flex-col overflow-hidden bg-[#1a1e24]"
+      style={{
+        "--accent": accent,
+        "--accent-soft": accentSoft,
+        "--glass-opacity": glassOpacity,
+      } as React.CSSProperties}
     >
-      {/* ——— Wallpaper video background ——— */}
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        className="absolute inset-0 h-full w-full object-cover"
-      >
-        <source src="/assets/desktop%20wallpaper.mp4" type="video/mp4" />
-      </video>
+      {/* ——— Wallpaper background — crossfades on change ——— */}
+      <WallpaperLayer wallpaper={wallpaper} calm={reducedMotion} />
 
       {/* Soft overlay */}
       <div
@@ -430,7 +503,11 @@ export default function Desktop() {
       >
         {/* Left: logo + menus */}
         <div className="flex items-center gap-1">
-          <span className="mr-2 text-[11px] font-semibold tracking-wide text-white/90">
+          <span className="mr-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-white/90">
+            <span
+              className="h-1.5 w-1.5 rounded-full transition-colors duration-500"
+              style={{ background: "var(--accent)", boxShadow: "0 0 7px var(--accent-soft)" }}
+            />
             anas<span className="text-white/50">.os</span>
           </span>
           <nav className="hidden items-center gap-0.5 sm:flex">
@@ -484,8 +561,13 @@ export default function Desktop() {
         </div>
       </motion.div>
 
-      {/* ——— Desktop area ——— */}
-      <div className="relative flex-1">
+      {/* ——— Desktop area — double-click empty space to cycle wallpaper ——— */}
+      <div
+        className="relative flex-1"
+        onDoubleClick={(e) => {
+          if (e.target === e.currentTarget) cycleWallpaper();
+        }}
+      >
         {/* Boot whisper */}
         <BootWhisper />
 
@@ -540,5 +622,6 @@ export default function Desktop() {
         </div>
       </motion.div>
     </motion.div>
+    </MotionConfig>
   );
 }

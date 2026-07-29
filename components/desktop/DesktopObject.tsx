@@ -209,6 +209,27 @@ export function BlueprintObject({ size = 36, className }: ObjectProps) {
   );
 }
 
+/* ——— Settings: canvas pocket tool kit, tools peeking out ——— */
+export function ToolkitObject({ size = 36, className }: ObjectProps) {
+  return (
+    <svg {...base} width={size} height={size} className={className}>
+      {/* screwdriver — steel shaft, red handle */}
+      <path d="M16.5 8v6.5" stroke="rgba(190,200,212,0.95)" strokeWidth="2.2" />
+      <rect x="14.1" y="13.8" width="4.8" height="7.4" rx="1.7" fill="rgba(212,88,72,0.96)" stroke="rgba(150,55,45,0.9)" strokeWidth="1.1" />
+      {/* hex key — steel L */}
+      <path d="M29 10.5h4.6M33.6 10.5v10.7" stroke="rgba(170,182,196,0.95)" strokeWidth="2.3" />
+      {/* roll body — olive canvas */}
+      <rect x="8.5" y="21" width="31" height="17.5" rx="3" fill="rgba(112,120,84,0.96)" stroke="rgba(190,198,158,0.9)" strokeWidth="1.6" />
+      {/* flap seam + stitching */}
+      <path d="M8.5 26.5h31" stroke="rgba(70,76,52,0.85)" strokeWidth="1.3" />
+      <path d="M12 24h24" stroke="rgba(210,216,182,0.5)" strokeWidth="0.9" strokeDasharray="2 2" />
+      {/* buckle strap — amber */}
+      <rect x="21.5" y="24" width="5" height="8.5" rx="1.2" fill="rgba(232,186,112,0.95)" stroke="rgba(160,120,60,0.9)" strokeWidth="1.1" />
+      <rect x="22.8" y="27.2" width="2.4" height="2.4" rx="0.5" fill="rgba(120,88,44,0.9)" />
+    </svg>
+  );
+}
+
 /* ——— Registry: app id → object illustration ——— */
 export const APP_OBJECTS: Record<string, React.ComponentType<ObjectProps>> = {
   workspace: LampObject,
@@ -220,4 +241,5 @@ export const APP_OBJECTS: Record<string, React.ComponentType<ObjectProps>> = {
   memory: PolaroidObject,
   ideas: NotebookObject,
   garage: BlueprintObject,
+  settings: ToolkitObject,
 };

@@ -1,9 +1,12 @@
 "use client";
 
 import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import { getWallpaper, nextWallpaper } from "./wallpapers";
 
 /**
- * Desktop OS store — manages open windows, z-ordering, and focus
+ * Desktop OS store — manages open windows, z-ordering, focus, and
+ * persisted workspace preferences (wallpaper, accent, glass, motion)
  * for the Act 8 custom desktop environment.
  */
 
@@ -16,7 +19,8 @@ export type AppId =
   | "ideas"
   | "terminal"
   | "garage"
-  | "contact";
+  | "contact"
+  | "settings";
 
 export interface WindowState {
   id: AppId;
@@ -43,12 +47,27 @@ interface DesktopState {
   lastClosedId: AppId | null;
   lastClosedAt: number;
 
+  /* ——— Persisted workspace preferences ——— */
+  /** Active wallpaper id (see lib/wallpapers). */
+  wallpaperId: string;
+  /** Manual accent color override. Null = match the wallpaper. */
+  accentOverride: string | null;
+  /** Window glass opacity (alpha 0.55–0.95). */
+  glassOpacity: number;
+  /** Calm mode: disable non-essential animation. */
+  reducedMotion: boolean;
+
   openWindow: (id: AppId) => void;
   closeWindow: (id: AppId) => void;
   minimizeWindow: (id: AppId) => void;
   restoreWindow: (id: AppId) => void;
   focusWindow: (id: AppId) => void;
   setIconsReady: () => void;
+  setWallpaper: (id: string) => void;
+  cycleWallpaper: () => void;
+  setAccentOverride: (color: string | null) => void;
+  setGlassOpacity: (v: number) => void;
+  setReducedMotion: (v: boolean) => void;
 }
 
 /** Fixed sizes per app (width x height). */
@@ -62,101 +81,136 @@ const APP_SIZES: Record<AppId, { width: number; height: number }> = {
   terminal: { width: 560, height: 400 },
   garage: { width: 500, height: 400 },
   contact: { width: 400, height: 360 },
+  settings: { width: 500, height: 460 },
 };
 
 /** Cascade offset so multiple windows don't perfectly overlap. */
 const CASCADE_OFFSET = 28;
 
-export const useDesktopStore = create<DesktopState>((set, get) => ({
-  windows: {},
-  zCounter: 10,
-  iconsReady: false,
-  lastClosedId: null,
-  lastClosedAt: 0,
+export const useDesktopStore = create<DesktopState>()(
+  persist(
+    (set, get) => ({
+      windows: {},
+      zCounter: 10,
+      iconsReady: false,
+      lastClosedId: null,
+      lastClosedAt: 0,
 
-  openWindow: (id) => {
-    const state = get();
+      wallpaperId: "firewatch",
+      accentOverride: null,
+      glassOpacity: 0.82,
+      reducedMotion: false,
 
-    // Already open — just focus.
-    if (state.windows[id]) {
-      get().focusWindow(id);
-      return;
-    }
+      openWindow: (id) => {
+        const state = get();
 
-    const z = state.zCounter + 1;
-    const openCount = Object.keys(state.windows).length;
-    const size = APP_SIZES[id];
+        // Already open — just focus.
+        if (state.windows[id]) {
+          get().focusWindow(id);
+          return;
+        }
 
-    // Center with cascade offset.
-    const baseX = typeof window !== "undefined"
-      ? (window.innerWidth - size.width) / 2
-      : 200;
-    const baseY = typeof window !== "undefined"
-      ? (window.innerHeight - size.height) / 2
-      : 150;
+        const z = state.zCounter + 1;
+        const openCount = Object.keys(state.windows).length;
+        const size = APP_SIZES[id];
 
-    const newWindow: WindowState = {
-      id,
-      width: size.width,
-      height: size.height,
-      x: baseX + openCount * CASCADE_OFFSET,
-      y: baseY + openCount * CASCADE_OFFSET,
-      z,
-      minimized: false,
-    };
+        // Center with cascade offset.
+        const baseX = typeof window !== "undefined"
+          ? (window.innerWidth - size.width) / 2
+          : 200;
+        const baseY = typeof window !== "undefined"
+          ? (window.innerHeight - size.height) / 2
+          : 150;
 
-    set({
-      windows: { ...state.windows, [id]: newWindow },
-      zCounter: z,
-    });
-  },
+        const newWindow: WindowState = {
+          id,
+          width: size.width,
+          height: size.height,
+          x: baseX + openCount * CASCADE_OFFSET,
+          y: baseY + openCount * CASCADE_OFFSET,
+          z,
+          minimized: false,
+        };
 
-  closeWindow: (id) => {
-    const state = get();
-    const { [id]: _, ...rest } = state.windows;
-    set({ windows: rest, lastClosedId: id, lastClosedAt: Date.now() });
-  },
-
-  minimizeWindow: (id) => {
-    const state = get();
-    const win = state.windows[id];
-    if (!win) return;
-    set({
-      windows: {
-        ...state.windows,
-        [id]: { ...win, minimized: true },
+        set({
+          windows: { ...state.windows, [id]: newWindow },
+          zCounter: z,
+        });
       },
-    });
-  },
 
-  restoreWindow: (id) => {
-    const state = get();
-    const win = state.windows[id];
-    if (!win) return;
-    const z = state.zCounter + 1;
-    set({
-      windows: {
-        ...state.windows,
-        [id]: { ...win, minimized: false, z },
+      closeWindow: (id) => {
+        const state = get();
+        const { [id]: _, ...rest } = state.windows;
+        set({ windows: rest, lastClosedId: id, lastClosedAt: Date.now() });
       },
-      zCounter: z,
-    });
-  },
 
-  focusWindow: (id) => {
-    const state = get();
-    const win = state.windows[id];
-    if (!win) return;
-
-    const z = state.zCounter + 1;
-    set({
-      windows: {
-        ...state.windows,
-        [id]: { ...win, z },
+      minimizeWindow: (id) => {
+        const state = get();
+        const win = state.windows[id];
+        if (!win) return;
+        set({
+          windows: {
+            ...state.windows,
+            [id]: { ...win, minimized: true },
+          },
+        });
       },
-      zCounter: z,
-    });
-  },
 
-  setIconsReady: () => set({ iconsReady: true }),
-}));
+      restoreWindow: (id) => {
+        const state = get();
+        const win = state.windows[id];
+        if (!win) return;
+        const z = state.zCounter + 1;
+        set({
+          windows: {
+            ...state.windows,
+            [id]: { ...win, minimized: false, z },
+          },
+          zCounter: z,
+        });
+      },
+
+      focusWindow: (id) => {
+        const state = get();
+        const win = state.windows[id];
+        if (!win) return;
+
+        const z = state.zCounter + 1;
+        set({
+          windows: {
+            ...state.windows,
+            [id]: { ...win, z },
+          },
+          zCounter: z,
+        });
+      },
+
+      setIconsReady: () => set({ iconsReady: true }),
+
+      setWallpaper: (id) => {
+        if (getWallpaper(id).id === id) set({ wallpaperId: id });
+      },
+
+      cycleWallpaper: () =>
+        set((state) => ({ wallpaperId: nextWallpaper(state.wallpaperId).id })),
+
+      setAccentOverride: (color) => set({ accentOverride: color }),
+
+      setGlassOpacity: (v) =>
+        set({ glassOpacity: Math.max(0.55, Math.min(0.95, v)) }),
+
+      setReducedMotion: (v) => set({ reducedMotion: v }),
+    }),
+    {
+      name: "anas-workspace-preferences",
+      storage: createJSONStorage(() => localStorage),
+      // Only persist user preferences — never window state.
+      partialize: (state) => ({
+        wallpaperId: state.wallpaperId,
+        accentOverride: state.accentOverride,
+        glassOpacity: state.glassOpacity,
+        reducedMotion: state.reducedMotion,
+      }),
+    },
+  ),
+);

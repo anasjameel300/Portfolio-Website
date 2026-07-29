@@ -83,13 +83,18 @@ export default function AppIcon({ id, label, index, icon }: AppIconProps) {
         {icon}
       </div>
 
-      {/* Contact shadow on the shelf — glows warm while the app is open */}
+      {/* Contact shadow on the shelf — glows in the workspace accent while open */}
       <span
         className={`mt-[3px] h-[4px] w-7 rounded-[50%] transition-all duration-500 ${
           isOpen && !isMinimized
-            ? "bg-amber-300/55 blur-[3px] shadow-[0_0_10px_rgba(252,211,77,0.45)]"
+            ? "blur-[3px]"
             : "bg-black/35 blur-[3px] group-hover:w-6 group-hover:bg-black/25 group-hover:blur-[4px]"
         }`}
+        style={
+          isOpen && !isMinimized
+            ? { background: "var(--accent-soft)", boxShadow: "0 0 10px var(--accent-soft)" }
+            : undefined
+        }
       />
     </motion.button>
   );

@@ -20,11 +20,16 @@ interface DesktopWindowProps {
 
 export default function DesktopWindow({ id, title, children }: DesktopWindowProps) {
   const win = useDesktopStore((s) => s.windows[id]);
+  const windows = useDesktopStore((s) => s.windows);
   const closeWindow = useDesktopStore((s) => s.closeWindow);
   const focusWindow = useDesktopStore((s) => s.focusWindow);
   const dragControls = useDragControls();
 
   if (!win || win.minimized) return null;
+
+  // The frontmost window carries the accent indicator in its title bar.
+  const topZ = Math.max(...Object.values(windows).filter((w) => !w.minimized).map((w) => w.z));
+  const isFocused = win.z === topZ;
 
   return (
     <motion.div
@@ -55,7 +60,13 @@ export default function DesktopWindow({ id, title, children }: DesktopWindowProp
         className="desktop-titlebar flex shrink-0 cursor-grab items-center justify-between px-4 py-2 active:cursor-grabbing"
       >
         {/* Title */}
-        <span className="pointer-events-none text-[11px] font-medium tracking-wide text-zinc-600/90 select-none">
+        <span className="pointer-events-none flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-zinc-600/90 select-none">
+          <span
+            className={`h-1.5 w-1.5 rounded-full transition-opacity duration-300 ${
+              isFocused ? "opacity-100" : "opacity-0"
+            }`}
+            style={{ background: "var(--accent)" }}
+          />
           {title}
         </span>
 
