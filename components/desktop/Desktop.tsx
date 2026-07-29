@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDesktopStore, type AppId } from "@/lib/desktop-store";
+import { APP_OBJECTS } from "./DesktopObject";
 import AppIcon from "./AppIcon";
 import DesktopWindow from "./DesktopWindow";
 import WorkspaceApp from "./apps/WorkspaceApp";
@@ -18,9 +19,10 @@ import GarageApp from "./apps/GarageApp";
 /**
  * Act 8 — The Desktop.
  *
- * A genuine custom OS environment. Japanese-inspired minimalism.
- * Wallpaper video background. Top menu bar with functional dropdowns.
- * Bottom dock with core apps. Desktop icons for secondary apps.
+ * A digital workspace, not a fake OS. Japanese-inspired minimalism.
+ * Wallpaper video background. Applications are tangible desk objects
+ * resting on a shelf — never generic icons. Top navigation uses
+ * purposeful menus: Workspace / Explore / Build / Radio / Settings.
  * Light glassmorphism floating windows with dark text.
  */
 
@@ -30,118 +32,20 @@ interface AppDef {
   id: AppId;
   label: string;
   title: string;
-  icon: React.ReactNode;
+  /** The real-world object illustration for this app. */
+  Object: React.ComponentType<{ size?: number; className?: string }>;
 }
 
-const iconProps = {
-  width: 20,
-  height: 20,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.5,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-};
-
 const APPS: AppDef[] = [
-  {
-    id: "workspace",
-    label: "Workspace",
-    title: "Workspace",
-    icon: (
-      <svg {...iconProps}>
-        <rect x="3" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" />
-        <rect x="14" y="14" width="7" height="7" rx="1" />
-      </svg>
-    ),
-  },
-  {
-    id: "terminal",
-    label: "Terminal",
-    title: "Terminal",
-    icon: (
-      <svg {...iconProps}>
-        <polyline points="4 17 10 11 4 5" />
-        <line x1="12" y1="19" x2="20" y2="19" />
-      </svg>
-    ),
-  },
-  {
-    id: "journal",
-    label: "Journal",
-    title: "Journal",
-    icon: (
-      <svg {...iconProps}>
-        <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-      </svg>
-    ),
-  },
-  {
-    id: "contact",
-    label: "Contact",
-    title: "Contact",
-    icon: (
-      <svg {...iconProps}>
-        <circle cx="12" cy="12" r="4" />
-        <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" />
-      </svg>
-    ),
-  },
-  {
-    id: "archives",
-    label: "Archives",
-    title: "Archives",
-    icon: (
-      <svg {...iconProps}>
-        <path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4" />
-      </svg>
-    ),
-  },
-  {
-    id: "experiments",
-    label: "Experiments",
-    title: "Experiments",
-    icon: (
-      <svg {...iconProps}>
-        <path d="M9 3h6M10 3v6.3L4.7 18.1A2 2 0 0 0 6.4 21h11.2a2 2 0 0 0 1.7-2.9L14 9.3V3" />
-        <path d="M7 15h10" />
-      </svg>
-    ),
-  },
-  {
-    id: "memory",
-    label: "Memory",
-    title: "Memory",
-    icon: (
-      <svg {...iconProps}>
-        <circle cx="12" cy="12" r="9" />
-        <circle cx="12" cy="12" r="3" />
-      </svg>
-    ),
-  },
-  {
-    id: "ideas",
-    label: "Ideas",
-    title: "Ideas",
-    icon: (
-      <svg {...iconProps}>
-        <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.5.4.8 1 .9 1.6l.1.7h6l.1-.7c.1-.6.4-1.2.9-1.6A7 7 0 0 0 12 2z" />
-      </svg>
-    ),
-  },
-  {
-    id: "garage",
-    label: "Garage",
-    title: "Garage",
-    icon: (
-      <svg {...iconProps}>
-        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-      </svg>
-    ),
-  },
+  { id: "workspace", label: "Workspace", title: "Workspace", Object: APP_OBJECTS.workspace },
+  { id: "terminal", label: "Terminal", title: "Terminal", Object: APP_OBJECTS.terminal },
+  { id: "journal", label: "Journal", title: "Journal", Object: APP_OBJECTS.journal },
+  { id: "contact", label: "Contact", title: "Contact", Object: APP_OBJECTS.contact },
+  { id: "archives", label: "Archives", title: "Archives", Object: APP_OBJECTS.archives },
+  { id: "experiments", label: "Experiments", title: "Experiments", Object: APP_OBJECTS.experiments },
+  { id: "memory", label: "Memory", title: "Memory", Object: APP_OBJECTS.memory },
+  { id: "ideas", label: "Ideas", title: "Ideas", Object: APP_OBJECTS.ideas },
+  { id: "garage", label: "Garage", title: "Garage", Object: APP_OBJECTS.garage },
 ];
 
 /** Core apps shown in the dock. */
@@ -363,7 +267,7 @@ function BootWhisper() {
   );
 }
 
-/* ——— Desktop icon (for non-dock apps) ——— */
+/* ——— Desktop object (for non-shelf apps) ——— */
 function DesktopIcon({ app, index }: { app: AppDef; index: number }) {
   const openWindow = useDesktopStore((s) => s.openWindow);
   const win = useDesktopStore((s) => s.windows[app.id]);
@@ -375,14 +279,23 @@ function DesktopIcon({ app, index }: { app: AppDef; index: number }) {
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay: 1.2 + index * 0.1, duration: 0.5 }}
       onClick={() => openWindow(app.id)}
-      className={`group flex w-[72px] flex-col items-center gap-1.5 rounded-xl p-2 transition-colors hover:bg-white/[0.06] ${
-        isOpen ? "bg-white/[0.04]" : ""
+      className={`group flex w-[76px] flex-col items-center gap-0 rounded-xl p-2 transition-colors hover:bg-white/[0.05] ${
+        isOpen ? "bg-white/[0.03]" : ""
       }`}
     >
-      <div className="dock-icon flex h-11 w-11 items-center justify-center text-white/70 transition-all group-hover:scale-105 group-hover:text-white">
-        {app.icon}
+      {/* The tangible object — lifts gently on hover */}
+      <div
+        className={`relative flex items-end justify-center transition-all duration-300 ease-out group-hover:-translate-y-1 ${
+          isOpen ? "opacity-100" : "opacity-85 group-hover:opacity-100"
+        }`}
+      >
+        {/* Soft dark aura — guarantees legibility over any wallpaper */}
+        <span className="object-aura pointer-events-none absolute -inset-2" />
+        <app.Object size={38} />
       </div>
-      <span className="text-[9px] font-medium text-white/60 group-hover:text-white/85">
+      {/* Contact shadow */}
+      <span className="mt-[2px] h-[4px] w-6 rounded-[50%] bg-black/25 blur-[3px] transition-all duration-300 group-hover:w-5 group-hover:bg-black/15" />
+      <span className="mt-1.5 text-[9px] font-medium text-white/60 transition-colors duration-300 group-hover:text-white/90">
         {app.label}
       </span>
     </motion.button>
@@ -414,10 +327,10 @@ export default function Desktop() {
     });
   }, []);
 
-  // Build menu definitions.
+  // Build menu definitions — every item performs a meaningful action.
   const menus: MenuDef[] = [
     {
-      label: "File",
+      label: "Workspace",
       items: [
         { label: "New Window", action: () => openWindow("workspace") },
         { label: "Open Terminal", action: () => openWindow("terminal") },
@@ -429,60 +342,51 @@ export default function Desktop() {
             useDesktopStore.getState().closeWindow(top.id);
           }
         }},
-      ],
-    },
-    {
-      label: "Edit",
-      items: [
-        { label: "Undo" },
-        { label: "Redo" },
-        { separator: true, label: "" },
-        { label: "Cut" },
-        { label: "Copy" },
-        { label: "Paste" },
-        { separator: true, label: "" },
-        { label: "Select All" },
-      ],
-    },
-    {
-      label: "View",
-      items: [
-        { label: "Toggle Clock Format", action: cycleClockFormat },
-        { label: "Weather Panel", action: () => setShowWeather((v) => !v) },
-        { separator: true, label: "" },
-        { label: "Enter Full Screen" },
-      ],
-    },
-    {
-      label: "Window",
-      items: [
-        { label: "Minimize", action: () => {
-          const open = Object.values(windows).filter((w) => !w.minimized);
-          if (open.length > 0) {
-            const top = open.reduce((a, b) => (a.z > b.z ? a : b));
-            minimizeWindow(top.id);
-          }
-        }},
         { label: "Minimize All", action: () => {
           Object.values(windows).forEach((w) => {
             if (!w.minimized) minimizeWindow(w.id);
           });
         }},
-        { separator: true, label: "" },
-        ...Object.values(windows).map((w) => ({
-          label: APPS.find((a) => a.id === w.id)?.title ?? w.id,
-          action: () => useDesktopStore.getState().restoreWindow(w.id),
-        })),
       ],
     },
     {
-      label: "Help",
+      label: "Explore",
       items: [
-        { label: "About anas.os" },
-        { label: "Keyboard Shortcuts" },
+        { label: "Archives", action: () => openWindow("archives") },
+        { label: "Memory", action: () => openWindow("memory") },
+        { label: "Ideas", action: () => openWindow("ideas") },
         { separator: true, label: "" },
-        { label: "GitHub", action: () => window.open("https://github.com/anasjameel300", "_blank") },
-        { label: "LinkedIn", action: () => window.open("https://www.linkedin.com/in/anas-jameel-167s", "_blank") },
+        { label: "Journal", action: () => openWindow("journal") },
+      ],
+    },
+    {
+      label: "Build",
+      items: [
+        { label: "Experiments", action: () => openWindow("experiments") },
+        { label: "Garage", action: () => openWindow("garage") },
+        { separator: true, label: "" },
+        { label: "Terminal", action: () => openWindow("terminal") },
+      ],
+    },
+    {
+      label: "Radio",
+      items: [
+        { label: "Start Conversation", action: () => openWindow("contact") },
+      ],
+    },
+    {
+      label: "Settings",
+      items: [
+        { label: "Toggle Clock Format", action: cycleClockFormat },
+        { label: "Weather Panel", action: () => setShowWeather((v) => !v) },
+        { separator: true, label: "" },
+        { label: "Enter Full Screen", action: () => {
+          if (document.fullscreenElement) {
+            document.exitFullscreen();
+          } else {
+            document.documentElement.requestFullscreen();
+          }
+        }},
       ],
     },
   ];
@@ -606,23 +510,33 @@ export default function Desktop() {
         </AnimatePresence>
       </div>
 
-      {/* ——— Bottom dock ——— */}
+      {/* ——— Bottom shelf — objects resting on a physical ledge ——— */}
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.8, duration: 0.9, ease: [0.25, 0.1, 0.25, 1] }}
-        className="relative z-50 flex shrink-0 justify-center pb-4"
+        className="relative z-50 flex shrink-0 justify-center pb-6"
       >
-        <div className="desktop-dock flex items-end gap-1.5 rounded-2xl px-4 py-2.5 sm:gap-2">
-          {dockApps.map((app, i) => (
-            <AppIcon
-              key={app.id}
-              id={app.id}
-              label={app.label}
-              index={i}
-              icon={app.icon}
-            />
-          ))}
+        <div className="relative">
+          {/* Objects row — bottom-aligned so everything rests on the ledge */}
+          <div className="relative z-10 flex items-end gap-3 px-8 sm:gap-5">
+            {dockApps.map((app, i) => (
+              <AppIcon
+                key={app.id}
+                id={app.id}
+                label={app.label}
+                index={i}
+                icon={<app.Object size={36} />}
+              />
+            ))}
+          </div>
+          {/* Shelf assembly: lit top surface + frosted front face */}
+          <div className="absolute -left-3 -right-3 bottom-[-8px] z-0">
+            <div className="shelf-top h-[3px] rounded-t-[5px]" />
+            <div className="shelf-face h-[11px] rounded-b-[7px]" />
+          </div>
+          {/* Cast shadow the shelf throws on the wall below */}
+          <div className="absolute -left-1 -right-1 bottom-[-16px] h-[10px] rounded-[50%] bg-black/35 blur-[7px]" />
         </div>
       </motion.div>
     </motion.div>

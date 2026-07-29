@@ -120,32 +120,26 @@ body {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-/* Bottom dock: subtle frosted glass shelf */
-.desktop-dock {
-  background: rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(28px) saturate(1.15);
-  -webkit-backdrop-filter: blur(28px) saturate(1.15);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow:
-    0 8px 40px rgba(0, 0, 0, 0.16),
-    0 2px 8px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-/* Dock icon tile */
-.dock-icon {
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.07);
+/* Bottom shelf: a thin physical ledge the objects rest upon */
+.desktop-shelf {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 100%);
+  backdrop-filter: blur(20px) saturate(1.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 6px 24px rgba(0, 0, 0, 0.18),
+    0 2px 6px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.group:hover .dock-icon {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.12),
-    0 0 0 1px rgba(255, 255, 255, 0.04);
+/* Shelf object: subtle depth so illustrations feel tangible */
+.shelf-object {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
+.group:hover .shelf-object {
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.3));
 }
 
 /* Floating window: light glassmorphism */

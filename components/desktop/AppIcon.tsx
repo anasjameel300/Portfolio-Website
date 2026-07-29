@@ -5,8 +5,11 @@ import { motion, useAnimationControls } from "framer-motion";
 import { useDesktopStore, type AppId } from "@/lib/desktop-store";
 
 /**
- * AppIcon — a dock-style icon with tooltip on hover,
- * active indicator dot, and smooth entrance animation.
+ * AppIcon — a tangible object resting on the desk shelf.
+ *
+ * No generic icon tiles. The object sits on the shelf with a soft contact
+ * shadow. On hover it lifts gently (never bounces). When its window closes,
+ * it settles with a single calm ease.
  */
 
 interface AppIconProps {
@@ -25,18 +28,18 @@ export default function AppIcon({ id, label, index, icon }: AppIconProps) {
   const controls = useAnimationControls();
   const prevClosedAt = useRef(0);
 
-  // Dock bounce when this app's window is closed.
+  // Gentle settle when this app's window is closed — one calm lift, no bounce.
   useEffect(() => {
     if (lastClosedId === id && lastClosedAt !== prevClosedAt.current) {
       prevClosedAt.current = lastClosedAt;
       controls.start({
-        y: [0, -10, 0, -5, 0],
-        transition: { duration: 0.5, ease: "easeOut" },
+        y: [0, -6, 0],
+        transition: { duration: 0.5, ease: [0.25, 0.1, 0.25, 1] },
       });
     }
   }, [lastClosedId, lastClosedAt, id, controls]);
 
-  // Entrance animation on mount.
+  // Entrance: objects arrive on the shelf one by one.
   useEffect(() => {
     controls.start({
       opacity: 1,
@@ -59,31 +62,33 @@ export default function AppIcon({ id, label, index, icon }: AppIconProps) {
 
   return (
     <motion.button
-      initial={{ opacity: 0, y: 20, scale: 0.8 }}
+      initial={{ opacity: 0, y: 16, scale: 0.9 }}
       animate={controls}
       onClick={handleClick}
       className="group relative flex flex-col items-center focus:outline-none"
     >
       {/* Tooltip */}
-      <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/[0.06] bg-black/70 px-2.5 py-1 text-[10px] font-medium text-white/85 opacity-0 shadow-xl backdrop-blur-md transition-all duration-200 group-hover:-top-10 group-hover:opacity-100">
+      <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/[0.06] bg-black/70 px-2.5 py-1 text-[10px] font-medium text-white/85 opacity-0 shadow-xl backdrop-blur-md transition-all duration-300 group-hover:-top-10 group-hover:opacity-100">
         {label}
       </span>
 
-      {/* Icon tile */}
+      {/* The object itself — rests on the shelf, lifts gently on hover */}
       <div
-        className={`dock-icon relative flex h-11 w-11 items-center justify-center transition-all duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.08] group-active:scale-95 ${
-          isOpen && !isMinimized ? "text-white" : "text-white/60"
+        className={`shelf-object relative flex items-end justify-center transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-active:translate-y-0 group-active:scale-[0.97] ${
+          isOpen && !isMinimized ? "opacity-100" : "opacity-90 group-hover:opacity-100"
         }`}
       >
+        {/* Soft dark aura — guarantees legibility over any wallpaper */}
+        <span className="object-aura pointer-events-none absolute -inset-2" />
         {icon}
       </div>
 
-      {/* Active indicator dot */}
+      {/* Contact shadow on the shelf — glows warm while the app is open */}
       <span
-        className={`mt-1 h-[3px] w-[3px] rounded-full transition-all duration-300 ${
-          isOpen
-            ? "bg-white/70"
-            : "bg-transparent"
+        className={`mt-[3px] h-[4px] w-7 rounded-[50%] transition-all duration-500 ${
+          isOpen && !isMinimized
+            ? "bg-amber-300/55 blur-[3px] shadow-[0_0_10px_rgba(252,211,77,0.45)]"
+            : "bg-black/35 blur-[3px] group-hover:w-6 group-hover:bg-black/25 group-hover:blur-[4px]"
         }`}
       />
     </motion.button>
