@@ -37,7 +37,8 @@ function setFavicon(source: string) {
 type Phase = "initializing" | "counting_up" | "waiting_continue" | "breach" | "fade_out";
 
 interface LoadingSequenceProps {
-  onComplete: () => void;
+  /** Called when the sequence ends. `true` = user waited for 100% (direct desktop boot). */
+  onComplete: (directToDesktop?: boolean) => void;
 }
 
 export default function LoadingSequence({ onComplete }: LoadingSequenceProps) {
@@ -45,6 +46,7 @@ export default function LoadingSequence({ onComplete }: LoadingSequenceProps) {
   const [percentage, setPercentage] = useState<string>("0%");
   const [loadingText, setLoadingText] = useState<string>("Initializing...");
   const [showContinue, setShowContinue] = useState(false);
+  const [reached100, setReached100] = useState(false);
 
   const timeoutRefs = useRef<NodeJS.Timeout[]>([]);
 
@@ -69,6 +71,7 @@ export default function LoadingSequence({ onComplete }: LoadingSequenceProps) {
         { p: "86%", delay: 4100 },
         { p: "94%", delay: 4800 },
         { p: "99%", delay: 5600 },
+        { p: "100%", delay: 7600, complete: true }, // Patient users get direct entry
       ];
 
       countUpSequence.forEach(item => {
@@ -76,6 +79,9 @@ export default function LoadingSequence({ onComplete }: LoadingSequenceProps) {
           setPercentage(item.p);
           if (item.showButton) {
             setShowContinue(true);
+          }
+          if (item.complete) {
+            setReached100(true);
           }
         }, item.delay));
       });
@@ -89,22 +95,29 @@ export default function LoadingSequence({ onComplete }: LoadingSequenceProps) {
     };
   }, []);
 
-  // Hand off to the landing page once the breach fade-out completes
+  // Hand off once the fade-out completes.
+  // Direct boot (waited for 100%) vs. narrative crash (clicked early).
   useEffect(() => {
     if (phase !== "fade_out") return;
 
     const handoffTimer = setTimeout(() => {
-      onComplete();
+      onComplete(reached100);
     }, 1100); // matches the 1000ms opacity transition + a breath
 
     timeoutRefs.current.push(handoffTimer);
     return () => clearTimeout(handoffTimer);
-  }, [phase, onComplete]);
+  }, [phase, onComplete, reached100]);
 
   const handleContinue = () => {
     // Clear all counting up timeouts so they don't interrupt the breach!
     timeoutRefs.current.forEach(clearTimeout);
     timeoutRefs.current = [];
+
+    // Patient users who waited for 100% skip straight to the desktop
+    if (reached100) {
+      setPhase("fade_out");
+      return;
+    }
 
     setPhase("breach");
     setShowContinue(false);
@@ -214,7 +227,7 @@ export default function LoadingSequence({ onComplete }: LoadingSequenceProps) {
           {percentage}
         </div>
 
-        {/* Continue Button */}
+        {/* Continue / Enter Button */}
         <div className="h-10 mt-4 flex items-center justify-center">
           <button
             onClick={handleContinue}
@@ -222,7 +235,7 @@ export default function LoadingSequence({ onComplete }: LoadingSequenceProps) {
               showContinue ? "opacity-100 translate-y-0 cursor-pointer" : "opacity-0 translate-y-2 pointer-events-none"
             }`}
           >
-            Continue
+            {reached100 ? "Enter" : "Continue"}
           </button>
         </div>
 

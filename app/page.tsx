@@ -34,11 +34,20 @@ export default function Home() {
     };
   }, [phase]);
 
-  const handleBreachComplete = useCallback(() => {
-    document.title = "anas.dev";
-    window.scrollTo(0, 0);
-    setLocalPhase("landing");
-  }, []);
+  const handleBreachComplete = useCallback(
+    (directToDesktop?: boolean) => {
+      document.title = "anas.dev";
+      window.scrollTo(0, 0);
+      if (directToDesktop) {
+        // Patient users who waited for 100% boot straight into the desktop
+        setLocalPhase("desktop");
+        startAct8();
+      } else {
+        setLocalPhase("landing");
+      }
+    },
+    [startAct8]
+  );
 
   const handleCollapseComplete = useCallback(() => {
     setLocalPhase("reconstruction");
