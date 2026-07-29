@@ -1,200 +1,189 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-
 /**
- * IdeasApp — sticky-note idea board.
- * Visual identity: physical cork board. Notes have slight random rotation,
- * deeper shadows, a warm board background. Feels tactile and playful.
- * Create, edit, delete, and color-code ideas. Persists to localStorage.
+ * IdeasApp — a page from the actual notebook.
+ *
+ * Per the workspace PRD: messy, crossed-out concepts, tiny drawings, some
+ * ideas left unfinished. The visitor should feel like they're reading real
+ * notes — not a clean idea board. Ruled paper, red margin, pencil doodles.
  */
 
 interface Idea {
   id: string;
   text: string;
-  color: string;
-  createdAt: number;
+  /** live = still believed in · crossed = abandoned · unfinished = trailed off */
+  state: "live" | "crossed" | "unfinished";
+  doodle?: "bulb" | "spark" | "box" | "wave";
+  /** A margin annotation, pencilled in later. */
+  note?: string;
 }
 
-const STORAGE_KEY = "anas-os-ideas";
-
-const COLORS = [
-  { name: "yellow", bg: "bg-amber-100", border: "border-amber-300/60", shadow: "shadow-amber-200/40" },
-  { name: "blue", bg: "bg-sky-100", border: "border-sky-300/60", shadow: "shadow-sky-200/40" },
-  { name: "green", bg: "bg-emerald-100", border: "border-emerald-300/60", shadow: "shadow-emerald-200/40" },
-  { name: "pink", bg: "bg-rose-100", border: "border-rose-300/60", shadow: "shadow-rose-200/40" },
-  { name: "purple", bg: "bg-violet-100", border: "border-violet-300/60", shadow: "shadow-violet-200/40" },
+const IDEAS: Idea[] = [
+  {
+    id: "i1",
+    text: "an app that turns meeting notes into action items, automatically",
+    state: "live",
+    doodle: "bulb",
+  },
+  {
+    id: "i2",
+    text: "spotify for ambient noise — but generative, endless, no loops",
+    state: "crossed",
+    note: "→ half-became the Ambient Sound experiment",
+  },
+  {
+    id: "i3",
+    text: "portfolio as a broken OS that repairs itself in front of you",
+    state: "live",
+    note: "wait. this one actually shipped.",
+  },
+  {
+    id: "i4",
+    text: "a habit tracker that guilt-trips you, but politely",
+    state: "unfinished",
+  },
+  {
+    id: "i5",
+    text: "CLI tool that roasts your git commit messages",
+    state: "crossed",
+    note: "too mean. …maybe.",
+  },
+  {
+    id: "i6",
+    text: "teach my nephew to code with a game about",
+    state: "unfinished",
+  },
+  {
+    id: "i7",
+    text: "LiDAR scans of houseplants → automatic watering schedule",
+    state: "live",
+    doodle: "spark",
+  },
+  {
+    id: "i8",
+    text: "a quiet social network. one post a week, no likes, no feed",
+    state: "live",
+    doodle: "box",
+  },
+  {
+    id: "i9",
+    text: "keyboard that sounds like rain when you type fast",
+    state: "crossed",
+    doodle: "wave",
+    note: "my neighbors voted no",
+  },
 ];
 
-/** Deterministic slight rotation per note index for physical feel. */
-const ROTATIONS = [-1.5, 1, -0.5, 2, -2, 0.5, 1.5, -1];
+/** Handwritten voice — falls back through common script faces. */
+const HAND: React.CSSProperties = {
+  fontFamily: "'Segoe Print', 'Bradley Hand', 'Marker Felt', 'Comic Sans MS', cursive",
+};
 
-function loadIdeas(): Idea[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
+/* ——— Tiny pencil doodles ——— */
+function Doodle({ kind }: { kind: NonNullable<Idea["doodle"]> }) {
+  const common = {
+    width: 15,
+    height: 15,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "rgba(120,113,108,0.65)",
+    strokeWidth: 1.4,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className: "ml-1.5 inline-block align-[-2px]",
+  };
+  switch (kind) {
+    case "bulb":
+      return (
+        <svg {...common}>
+          <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.8.6 1.5 1.6 1.5 2.6h4c0-1 .7-2 1.5-2.6A6 6 0 0 0 12 3z" />
+        </svg>
+      );
+    case "spark":
+      return (
+        <svg {...common}>
+          <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18" />
+        </svg>
+      );
+    case "box":
+      return (
+        <svg {...common}>
+          <path d="M4 8l8-4 8 4v8l-8 4-8-4V8zM4 8l8 4 8-4M12 12v8" />
+        </svg>
+      );
+    case "wave":
+      return (
+        <svg {...common}>
+          <path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 3-3 5-2" />
+        </svg>
+      );
   }
 }
 
-function saveIdeas(ideas: Idea[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(ideas));
-}
-
 export default function IdeasApp() {
-  const [ideas, setIdeas] = useState<Idea[]>([]);
-  const [input, setInput] = useState("");
-  const [colorIdx, setColorIdx] = useState(0);
-  const [loaded, setLoaded] = useState(false);
-  const [undoIdea, setUndoIdea] = useState<Idea | null>(null);
-  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    setIdeas(loadIdeas());
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (loaded) saveIdeas(ideas);
-  }, [ideas, loaded]);
-
-  const addIdea = useCallback(() => {
-    const text = input.trim();
-    if (!text) return;
-    const idea: Idea = {
-      id: `idea-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      text,
-      color: COLORS[colorIdx].name,
-      createdAt: Date.now(),
-    };
-    setIdeas((prev) => [idea, ...prev]);
-    setInput("");
-    setColorIdx((prev) => (prev + 1) % COLORS.length);
-  }, [input, colorIdx]);
-
-  const deleteIdea = useCallback((id: string) => {
-    setIdeas((prev) => {
-      const deleted = prev.find((i) => i.id === id);
-      if (deleted) {
-        setUndoIdea(deleted);
-        if (undoTimer.current) clearTimeout(undoTimer.current);
-        undoTimer.current = setTimeout(() => setUndoIdea(null), 3000);
-      }
-      return prev.filter((i) => i.id !== id);
-    });
-  }, []);
-
-  const undoDeleteIdea = useCallback(() => {
-    if (!undoIdea) return;
-    setIdeas((prev) => [undoIdea, ...prev]);
-    setUndoIdea(null);
-    if (undoTimer.current) clearTimeout(undoTimer.current);
-  }, [undoIdea]);
-
-  const getColorClasses = (colorName: string) => {
-    return COLORS.find((c) => c.name === colorName) ?? COLORS[0];
-  };
-
   return (
-    <div className="flex h-full flex-col bg-orange-50/40">
-      {/* Header + input — pin board header */}
-      <div className="shrink-0 border-b border-orange-200/40 px-4 py-3">
-        <h2 className="text-[11px] font-bold uppercase tracking-wider text-orange-900/60">📌 Ideas</h2>
-        <div className="mt-2 flex gap-2">
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && addIdea()}
-            placeholder="Pin a thought..."
-            className="flex-1 rounded-lg border border-orange-200/60 bg-white/80 px-3 py-1.5 text-[11px] text-zinc-700 placeholder:text-zinc-300 focus:border-orange-300 focus:outline-none"
-          />
-          <button
-            onClick={addIdea}
-            className="rounded-lg bg-orange-600 px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-orange-500"
-          >
-            Pin
-          </button>
-        </div>
-        {/* Color picker */}
-        <div className="mt-2 flex gap-1.5">
-          {COLORS.map((c, i) => (
-            <button
-              key={c.name}
-              onClick={() => setColorIdx(i)}
-              className={`h-4 w-4 rounded-full border-2 transition-transform ${c.bg} ${
-                colorIdx === i ? "scale-125 border-zinc-500" : "border-transparent"
-              }`}
-              aria-label={c.name}
-            />
-          ))}
-        </div>
+    <div className="relative flex h-full flex-col overflow-hidden bg-[#fbf7ee]">
+      {/* Ruled lines */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(transparent 0 27px, rgba(110,140,190,0.16) 27px 28px)",
+          backgroundPositionY: "12px",
+        }}
+      />
+      {/* Red margin */}
+      <div className="pointer-events-none absolute inset-y-0 left-10 w-px bg-red-300/50" />
+
+      {/* ——— Page header ——— */}
+      <div className="relative shrink-0 px-5 pb-1.5 pl-14 pt-4">
+        <h2 className="text-[19px] leading-none text-stone-700" style={HAND}>
+          ideas
+        </h2>
+        <p className="mt-1 text-[10px] text-stone-400" style={HAND}>
+          (most of these go nowhere. that&apos;s the point.)
+        </p>
       </div>
 
-      {/* Ideas board — cork board */}
-      <div className="relative flex-1 overflow-y-auto p-3">
-        {ideas.length === 0 ? (
-          <div className="flex h-full items-center justify-center">
-            <p className="text-[10px] italic text-orange-300">
-              The board is empty. Pin something above.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-3">
-            {ideas.map((idea, idx) => {
-              const color = getColorClasses(idea.color);
-              const rotation = ROTATIONS[idx % ROTATIONS.length];
-              return (
-                <div
-                  key={idea.id}
-                  className={`group relative rounded-sm border p-3 shadow-md ${color.bg} ${color.border} ${color.shadow}`}
-                  style={{ transform: `rotate(${rotation}deg)` }}
+      {/* ——— The notes ——— */}
+      <div className="relative flex-1 overflow-y-auto pb-5 pl-14 pr-5 pt-2">
+        <ul className="space-y-4">
+          {IDEAS.map((idea) => (
+            <li key={idea.id}>
+              <div className="flex items-start gap-2">
+                <span className="mt-px shrink-0 text-[13px] text-stone-400" style={HAND}>
+                  —
+                </span>
+                <p
+                  className={`flex-1 text-[13px] leading-[1.55] ${
+                    idea.state === "crossed"
+                      ? "text-stone-400 line-through decoration-red-400/60 decoration-wavy decoration-2"
+                      : idea.state === "unfinished"
+                        ? "text-stone-500"
+                        : "text-stone-700"
+                  }`}
+                  style={HAND}
                 >
-                  {/* Pin dot */}
-                  <span className="absolute -top-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-zinc-400 shadow-sm" />
-                  <button
-                    onClick={() => deleteIdea(idea.id)}
-                    className="absolute right-1 top-1 hidden h-4 w-4 items-center justify-center rounded-full bg-black/[0.08] text-[9px] text-zinc-500 transition-colors hover:bg-black/[0.15] hover:text-zinc-700 group-hover:flex"
-                    aria-label="Delete idea"
-                  >
-                    ×
-                  </button>
-                  <p className="mt-1 text-[10px] font-medium leading-relaxed text-zinc-700">
-                    {idea.text}
-                  </p>
-                  <p className="mt-2 text-[8px] text-zinc-400">
-                    {new Date(idea.createdAt).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                  {idea.text}
+                  {idea.state === "unfinished" && (
+                    <span className="text-stone-300"> …</span>
+                  )}
+                  {idea.doodle && <Doodle kind={idea.doodle} />}
+                </p>
+              </div>
+              {idea.note && (
+                <p className="ml-7 mt-0.5 text-[10px] italic text-stone-400" style={HAND}>
+                  {idea.note}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
 
-        {/* Undo toast */}
-        <AnimatePresence>
-          {undoIdea && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-lg bg-zinc-800 px-3 py-1.5 shadow-lg"
-            >
-              <span className="text-[10px] text-white/70">Idea deleted</span>
-              <button
-                onClick={undoDeleteIdea}
-                className="text-[10px] font-semibold text-emerald-400 transition-colors hover:text-emerald-300"
-              >
-                Undo
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Page footer scribble */}
+        <p className="mt-6 text-right text-[10px] text-stone-300" style={HAND}>
+          — page 47, still going
+        </p>
       </div>
     </div>
   );

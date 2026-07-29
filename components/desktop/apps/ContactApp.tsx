@@ -1,80 +1,317 @@
 "use client";
 
+import { useState, useRef, useEffect, useCallback } from "react";
 import { PROFILE } from "@/lib/projects";
 
 /**
- * ContactApp — profile card with social links.
- * Centered, minimal, elegant. Links open in new tab.
+ * ContactApp — "Radio." A conversation over the airwaves.
+ *
+ * Per the workspace PRD, Radio replaces the chatbot. It should feel like
+ * tuning into a late-night transmission and talking to Anas directly —
+ * never a generic assistant. Replies arrive slowly with a warm tube glow,
+ * driven by a lightweight keyword engine written in a real voice.
  */
 
-const LINKS = [
+interface Transmission {
+  id: string;
+  from: "you" | "anas";
+  text: string;
+}
+
+/* ——— The reply engine — keyword matched, written in a real voice ——— */
+const RULES: { match: RegExp; replies: string[] }[] = [
   {
-    label: "GitHub",
-    href: PROFILE.github,
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-      </svg>
-    ),
+    match: /\b(hello|hi|hey|yo|sup)\b/i,
+    replies: [
+      "Hey. You're coming through clear. Ask me about the work, the failures, or how any of it started.",
+      "Signal received. What do you want to know — the projects, the stack, or the story behind them?",
+    ],
   },
   {
-    label: "X / Twitter",
-    href: PROFILE.x,
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4 4l11.733 16h4.267l-11.733-16zM4 20l6.768-6.768M13.228 10.772L20 4" />
-      </svg>
-    ),
+    match: /(project|building|working on|what.*(made|built)|show me|portfolio)/i,
+    replies: [
+      "Lately it's CareerPolished — an AI career suite built to outsmart ATS filters. Before that, NexusCrawl, which turns any site or PDF into something you can chat with. The Workspace app has the full shelf.",
+      "Seven shipped, a few still warm. CareerPolished and NexusCrawl are the recent ones — open the Workspace app for the whole catalog with links.",
+    ],
   },
   {
-    label: "LinkedIn",
-    href: PROFILE.linkedin,
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM6 9H2v12h4zM4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
-      </svg>
-    ),
+    match: /(fail|failure|mistake|went wrong|rejected|broke|struggle)/i,
+    replies: [
+      "My first Android app got rejected from the Play Store. Twice. Approved on the third try. That taught me more than any course — shipping is a skill separate from coding.",
+      "Plenty. A whole graveyard of half-built ideas. The useful ones taught me to ship smaller and sooner. Perfection is the enemy of done.",
+    ],
+  },
+  {
+    match: /(stack|tech|language|framework|tool|what do you use)/i,
+    replies: [
+      "TypeScript and Next.js are home base. Kotlin when it's Android, Python when it's data or ML. Framer Motion for the feel, Zustand for the state. Boring tools, used well.",
+      "The short version: TypeScript, Next.js, React. The long version depends on the problem — Kotlin for mobile, Python and XGBoost for ML.",
+    ],
+  },
+  {
+    match: /(journey|story|start|began|how did|background|about you|who are you)/i,
+    replies: [
+      "Started in 2019 with a Hello World on a borrowed laptop. First real client was a café — they paid in coffee and cash. Been shipping ever since.",
+      "Anas Jameel, software engineer from Jamshedpur, India. From a borrowed laptop in 2019 to a shelf of products. The throughline: I'd rather build the thing than talk about building it.",
+    ],
+  },
+  {
+    match: /(career|job|hire|work with|freelance|available|recruit)/i,
+    replies: [
+      "I build products end to end — mobile, web, ML. If you're making something and want someone who actually ships, the links at the top of this dial are the fastest way to me.",
+      "Open to the right thing. I care about building products people use, not padding a resume. Reach me through the links up top.",
+    ],
+  },
+  {
+    match: /(contact|reach|email|connect|social|github|linkedin)/i,
+    replies: [
+      "GitHub, X, and LinkedIn are pinned to the top of this dial — one click and you're through. That's the fastest way to actually reach me.",
+    ],
+  },
+  {
+    match: /\b(coffee|tea)\b/i,
+    replies: [
+      "Coffee. Black. A café client once paid me in it, and honestly the exchange rate was fair.",
+    ],
+  },
+  {
+    match: /(this (site|portfolio|workspace|desktop)|the desktop|this os|cool)/i,
+    replies: [
+      "This whole workspace is one of the projects — a reality breach that reconstructs into a desktop. Next.js, Framer Motion, Zustand. Meta, I know.",
+    ],
   },
 ];
 
+const FALLBACK: string[] = [
+  "You're breaking up a little. Try asking about my projects, my stack, a failure, or how I got started.",
+  "Static on that one. I'm better at building than small talk — ask me about the work, the journey, or the tech.",
+];
+
+const SUGGESTIONS = [
+  "What are you building?",
+  "Tell me about a failure",
+  "What's your stack?",
+  "How did you start?",
+];
+
+function getReply(input: string): string {
+  for (const rule of RULES) {
+    if (rule.match.test(input)) {
+      return rule.replies[Math.floor(Math.random() * rule.replies.length)];
+    }
+  }
+  return FALLBACK[Math.floor(Math.random() * FALLBACK.length)];
+}
+
+const SOCIALS = [
+  { label: "github", href: PROFILE.github },
+  { label: "x", href: PROFILE.x },
+  { label: "linkedin", href: PROFILE.linkedin },
+];
+
 export default function ContactApp() {
+  const [messages, setMessages] = useState<Transmission[]>([
+    {
+      id: "boot",
+      from: "anas",
+      text: "You've found my frequency. Ask me about the projects, the failures, the stack — or how any of it started. I'm listening.",
+    },
+  ]);
+  const [input, setInput] = useState("");
+  const [incoming, setIncoming] = useState("");
+  const [onAir, setOnAir] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const typingRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pendingRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Keep the log pinned to the latest transmission.
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [messages, incoming]);
+
+  // Clear timers on unmount.
+  useEffect(
+    () => () => {
+      if (typingRef.current) clearInterval(typingRef.current);
+      if (pendingRef.current) clearTimeout(pendingRef.current);
+    },
+    [],
+  );
+
+  const transmit = useCallback(
+    (raw: string) => {
+      const text = raw.trim();
+      if (!text || onAir) return;
+      setInput("");
+      setMessages((prev) => [...prev, { id: `you-${Date.now()}`, from: "you", text }]);
+      setOnAir(true);
+
+      const reply = getReply(text);
+      // A beat of static, then the reply types itself in.
+      pendingRef.current = setTimeout(() => {
+        let i = 0;
+        typingRef.current = setInterval(() => {
+          i += 1;
+          setIncoming(reply.slice(0, i));
+          if (i >= reply.length) {
+            if (typingRef.current) clearInterval(typingRef.current);
+            typingRef.current = null;
+            setIncoming("");
+            setMessages((prev) => [...prev, { id: `anas-${Date.now()}`, from: "anas", text: reply }]);
+            setOnAir(false);
+          }
+        }, 16);
+      }, 650);
+    },
+    [onAir],
+  );
+
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-6 p-6">
-      {/* Profile */}
-      <div className="text-center">
-        <h2 className="text-base font-medium text-zinc-800">{PROFILE.name}</h2>
-        <p className="mt-1 text-xs text-zinc-500">
-          {PROFILE.location} · {PROFILE.timezoneLabel}
-        </p>
+    <div className="relative flex h-full flex-col overflow-hidden bg-[#17120d] text-amber-100/80">
+      {/* Scanlines + warm tube vignette */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.04]"
+        style={{ background: "repeating-linear-gradient(0deg, transparent 0 2px, #fff 2px 3px)" }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(240,160,92,0.12) 0%, transparent 60%)" }}
+      />
+
+      {/* ——— Tuner header ——— */}
+      <div className="relative shrink-0 border-b border-amber-500/15 px-4 pb-3 pt-3.5">
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="font-mono text-[13px] font-bold tracking-[0.25em] text-amber-300">
+              ANAS.FM
+            </p>
+            <p className="mt-0.5 font-mono text-[8px] tracking-[0.2em] text-amber-100/40">
+              88.7 MHz · {PROFILE.timezoneLabel} · late-night broadcast
+            </p>
+          </div>
+          {/* ON AIR lamp */}
+          <div className="flex items-center gap-2 pt-0.5">
+            <span
+              className={`h-2 w-2 rounded-full transition-all duration-500 ${
+                onAir ? "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.8)]" : "bg-amber-900/60"
+              }`}
+            />
+            <span
+              className={`font-mono text-[9px] font-bold tracking-[0.2em] ${
+                onAir ? "text-red-400" : "text-amber-100/30"
+              }`}
+            >
+              {onAir ? "ON AIR" : "STANDBY"}
+            </span>
+          </div>
+        </div>
+
+        {/* Frequency ticks */}
+        <div className="mt-3 flex h-3 items-end gap-[3px]">
+          {Array.from({ length: 40 }).map((_, i) => (
+            <span
+              key={i}
+              className="w-px bg-amber-500/25"
+              style={{ height: i % 5 === 0 ? "100%" : "45%" }}
+            />
+          ))}
+          <span className="ml-1 -translate-y-0.5 font-mono text-[8px] text-amber-400/70">◉ 88.7</span>
+        </div>
+
+        {/* Socials pinned to the dial */}
+        <div className="mt-2.5 flex items-center gap-3">
+          {SOCIALS.map((s) => (
+            <a
+              key={s.label}
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[9px] tracking-[0.15em] text-amber-200/45 underline decoration-amber-500/30 underline-offset-2 transition-colors hover:text-amber-200"
+            >
+              {s.label}
+            </a>
+          ))}
+        </div>
       </div>
 
-      {/* Divider */}
-      <div className="h-px w-16 bg-black/[0.08]" />
-
-      {/* Links */}
-      <div className="flex w-full max-w-[240px] flex-col gap-2">
-        {LINKS.map((link) => (
-          <a
-            key={link.label}
-            href={link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex items-center gap-3 rounded-lg border border-black/[0.06] bg-white/[0.45] px-4 py-2.5 transition-all duration-300 hover:border-black/[0.1] hover:bg-white/[0.7] hover:shadow-sm"
-          >
-            <span className="text-zinc-400 transition-colors group-hover:text-zinc-700">
-              {link.icon}
-            </span>
-            <span className="flex-1 text-xs font-medium text-zinc-600 transition-colors group-hover:text-zinc-900">
-              {link.label}
-            </span>
-            <span className="text-zinc-300 transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-zinc-600">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M7 17L17 7M17 7H7M17 7v10" />
-              </svg>
-            </span>
-          </a>
+      {/* ——— Transmission log ——— */}
+      <div ref={scrollRef} className="relative flex-1 space-y-3.5 overflow-y-auto px-4 py-4">
+        {messages.map((m) => (
+          <div key={m.id} className={`flex ${m.from === "you" ? "justify-end" : "justify-start"}`}>
+            <div className={`max-w-[82%] ${m.from === "you" ? "text-right" : "text-left"}`}>
+              <p
+                className={`mb-1 font-mono text-[8px] tracking-[0.2em] ${
+                  m.from === "you" ? "text-amber-100/35" : "text-amber-400/60"
+                }`}
+              >
+                {m.from === "you" ? "YOU ▸" : "◂ ANAS"}
+              </p>
+              <p
+                className={`inline-block rounded-lg px-3 py-2 text-left text-[11px] leading-relaxed ${
+                  m.from === "you"
+                    ? "bg-amber-100/10 text-amber-100/85"
+                    : "border border-amber-500/15 bg-amber-500/[0.07] text-amber-100/90"
+                }`}
+              >
+                {m.text}
+              </p>
+            </div>
+          </div>
         ))}
+
+        {/* Incoming transmission — types itself in */}
+        {onAir && (
+          <div className="flex justify-start">
+            <div className="max-w-[82%] text-left">
+              <p className="mb-1 font-mono text-[8px] tracking-[0.2em] text-amber-400/60">◂ ANAS</p>
+              <p className="inline-block rounded-lg border border-amber-500/15 bg-amber-500/[0.07] px-3 py-2 text-[11px] leading-relaxed text-amber-100/90">
+                {incoming || <span className="text-amber-400/50">· · ·</span>}
+                <span className="ml-0.5 inline-block h-3 w-[5px] animate-pulse bg-amber-400/70 align-middle" />
+              </p>
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* ——— Tune-in suggestions ——— */}
+      <div className="relative shrink-0 px-4 pb-2">
+        <div className="flex flex-wrap gap-1.5">
+          {SUGGESTIONS.map((s) => (
+            <button
+              key={s}
+              onClick={() => transmit(s)}
+              disabled={onAir}
+              className="rounded-full border border-amber-500/20 bg-amber-500/[0.05] px-2.5 py-1 font-mono text-[9px] text-amber-200/60 transition-colors hover:border-amber-500/40 hover:text-amber-200 disabled:opacity-40"
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ——— Transmit input ——— */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          transmit(input);
+        }}
+        className="relative flex shrink-0 items-center gap-2 border-t border-amber-500/15 px-4 py-3"
+      >
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder={onAir ? "receiving…" : "transmit a message…"}
+          disabled={onAir}
+          className="flex-1 bg-transparent font-mono text-[11px] text-amber-100/90 placeholder:text-amber-100/25 focus:outline-none disabled:opacity-50"
+        />
+        <button
+          type="submit"
+          disabled={onAir || !input.trim()}
+          className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 font-mono text-[9px] font-bold tracking-[0.15em] text-amber-300 transition-colors hover:bg-amber-500/20 disabled:opacity-40"
+        >
+          SEND
+        </button>
+      </form>
     </div>
   );
 }

@@ -1,233 +1,212 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 /**
- * JournalApp — functional note-taking / journaling app.
- * Persists entries to localStorage. Create, edit, delete entries.
+ * JournalApp — a midnight diary.
+ *
+ * Per the workspace PRD, every app should feel designed by a different
+ * person. The Journal is the private end-of-day log — dated entries
+ * written at the desk, in a real voice, about the nights things broke
+ * and the mornings they didn't. Deep indigo (the only cool-dark app),
+ * serif prose, a date spine down the left edge. Read-only on purpose:
+ * visitors read the diary, they don't write it.
  */
 
-interface JournalEntry {
+interface Entry {
   id: string;
+  /** Big date block, e.g. "JUL 12". */
+  date: string;
+  /** Small meta line, e.g. "2026 · 11:42 PM". */
+  meta: string;
+  /** Moon phase glyph for the night it was written. */
+  moon: string;
+  /** One-line mood stamp. */
+  mood: string;
   title: string;
-  body: string;
-  createdAt: number;
-  updatedAt: number;
+  body: string[];
 }
 
-const STORAGE_KEY = "anas-os-journal";
+const ENTRIES: Entry[] = [
+  {
+    id: "j-06",
+    date: "JUL 28",
+    meta: "2026 · 1:12 AM",
+    moon: "🌘",
+    mood: "quietly pleased",
+    title: "If they can see the desk, maybe they'll get it.",
+    body: [
+      "Spent the whole evening on this workspace. Not a project — the thing that holds the projects. A desktop you land in after the world breaks.",
+      "It's indulgent. I know. But a portfolio that lists things always felt like a résumé read aloud. This one you walk around in.",
+    ],
+  },
+  {
+    id: "j-05",
+    date: "JUN 03",
+    meta: "2026 · 11:48 PM",
+    moon: "🌕",
+    mood: "wired",
+    title: "99 percent.",
+    body: [
+      "The EV charging predictor finally hit 99% on the holdout set. I re-ran it three times because I was sure the fold was leaking.",
+      "It wasn't. XGBoost, tuned patiently, beat the LSTM I'd babyed for a week. Note to self: the boring model, tuned well, keeps winning.",
+    ],
+  },
+  {
+    id: "j-04",
+    date: "APR 19",
+    meta: "2026 · 2:05 AM",
+    moon: "🌗",
+    mood: "frustrated, then not",
+    title: "NexusCrawl kept eating its own context.",
+    body: [
+      "The RAG pipeline was retrieving its own summaries as sources. A snake eating its tail, very confidently, at high speed.",
+      "Fixed it by fingerprinting chunks and refusing self-citations. Two lines of code, four hours of staring. The two lines were worth it.",
+    ],
+  },
+  {
+    id: "j-03",
+    date: "FEB 08",
+    meta: "2026 · 10:30 PM",
+    moon: "🌒",
+    mood: "grateful",
+    title: "The café paid in coffee again.",
+    body: [
+      "White Heart Café. Third year, third site refresh. They paid in coffee and cash again and I let them, because the coffee is honestly excellent.",
+      "First client I ever had. Longest client I've ever kept. Some projects you do for the portfolio. This one I do for the people.",
+    ],
+  },
+  {
+    id: "j-02",
+    date: "NOV 21",
+    meta: "2025 · 12:15 AM",
+    moon: "🌑",
+    mood: "stung",
+    title: "Rejected. Again.",
+    body: [
+      "Second Play Store rejection for the Android app. Policy 4.3 — they said it was a duplicate. It isn't. It just looks like everything else because I followed their own template.",
+      "Going to rebuild the listing, add the video, appeal with screenshots. Shipping, it turns out, is a separate skill from building. Nobody tells you that.",
+    ],
+  },
+  {
+    id: "j-01",
+    date: "MAR 02",
+    meta: "2019 · 9:00 PM",
+    moon: "🌔",
+    mood: "electric",
+    title: "Hello, World.",
+    body: [
+      "Wrote my first line of code tonight on a borrowed laptop. It printed Hello, World and I ran it maybe twenty times.",
+      "It's a small thing. But it's the first thing I ever made that did exactly what I told it to. I think I'm going to like this.",
+    ],
+  },
+];
 
-function loadEntries(): JournalEntry[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveEntries(entries: JournalEntry[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-}
-
-function formatDate(ts: number): string {
-  return new Date(ts).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
+const SERIF = { fontFamily: "Georgia, 'Times New Roman', serif" } as const;
 
 export default function JournalApp() {
-  const [entries, setEntries] = useState<JournalEntry[]>([]);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [loaded, setLoaded] = useState(false);
-  const [undoEntry, setUndoEntry] = useState<JournalEntry | null>(null);
-  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Load from localStorage on mount.
-  useEffect(() => {
-    setEntries(loadEntries());
-    setLoaded(true);
-  }, []);
-
-  // Persist on change.
-  useEffect(() => {
-    if (loaded) saveEntries(entries);
-  }, [entries, loaded]);
-
-  const createEntry = useCallback(() => {
-    const now = Date.now();
-    const entry: JournalEntry = {
-      id: `j-${now}-${Math.random().toString(36).slice(2, 7)}`,
-      title: "",
-      body: "",
-      createdAt: now,
-      updatedAt: now,
-    };
-    setEntries((prev) => [entry, ...prev]);
-    setActiveId(entry.id);
-    setTitle("");
-    setBody("");
-  }, []);
-
-  const selectEntry = useCallback((entry: JournalEntry) => {
-    setActiveId(entry.id);
-    setTitle(entry.title);
-    setBody(entry.body);
-  }, []);
-
-  const updateActive = useCallback(
-    (newTitle: string, newBody: string) => {
-      setTitle(newTitle);
-      setBody(newBody);
-      if (!activeId) return;
-      setEntries((prev) =>
-        prev.map((e) =>
-          e.id === activeId
-            ? { ...e, title: newTitle, body: newBody, updatedAt: Date.now() }
-            : e,
-        ),
-      );
-    },
-    [activeId],
-  );
-
-  const deleteEntry = useCallback(
-    (id: string) => {
-      const deleted = entries.find((e) => e.id === id);
-      if (!deleted) return;
-      setEntries((prev) => prev.filter((e) => e.id !== id));
-      if (activeId === id) {
-        setActiveId(null);
-        setTitle("");
-        setBody("");
-      }
-      // Show undo toast.
-      setUndoEntry(deleted);
-      if (undoTimer.current) clearTimeout(undoTimer.current);
-      undoTimer.current = setTimeout(() => setUndoEntry(null), 3000);
-    },
-    [activeId, entries],
-  );
-
-  const undoDelete = useCallback(() => {
-    if (!undoEntry) return;
-    setEntries((prev) => [undoEntry, ...prev]);
-    setUndoEntry(null);
-    if (undoTimer.current) clearTimeout(undoTimer.current);
-  }, [undoEntry]);
-
   return (
-    <div className="relative flex h-full">
-      {/* Sidebar — entry list */}
-      <div className="flex w-[168px] shrink-0 flex-col border-r border-black/[0.06] bg-black/[0.02]">
-        <div className="flex items-center justify-between px-3 py-2.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-            Entries
-          </span>
-          <button
-            onClick={createEntry}
-            className="flex h-5 w-5 items-center justify-center rounded-md bg-zinc-800 text-[13px] leading-none text-white transition-colors hover:bg-zinc-700"
-            aria-label="New entry"
-          >
-            +
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto px-2 pb-2">
-          {entries.length === 0 && (
-            <p className="mt-6 px-2 text-center text-[10px] italic text-zinc-400">
-              No entries yet.
-            </p>
-          )}
-          {entries.map((entry) => (
-            <button
-              key={entry.id}
-              onClick={() => selectEntry(entry)}
-              className={`group mb-1 w-full rounded-lg px-2.5 py-2 text-left transition-colors ${
-                activeId === entry.id
-                  ? "bg-zinc-800 text-white"
-                  : "text-zinc-600 hover:bg-black/[0.04]"
-              }`}
+    <div className="relative flex h-full flex-col overflow-hidden bg-[#161a26]">
+      {/* Faint paper-grain vignette so the indigo isn't flat. */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(120% 90% at 50% 0%, rgba(201,168,106,0.06) 0%, rgba(22,26,38,0) 55%)",
+        }}
+      />
+
+      {/* Header — the diary's cover plate. */}
+      <div className="relative shrink-0 border-b border-[#c9a86a]/15 px-5 pb-3.5 pt-4">
+        <div className="flex items-baseline justify-between">
+          <div>
+            <h2
+              className="text-[17px] italic tracking-wide text-[#e8e2d4]"
+              style={SERIF}
             >
-              <p className="truncate text-[11px] font-medium">
-                {entry.title || "Untitled"}
-              </p>
-              <p
-                className={`mt-0.5 text-[9px] ${
-                  activeId === entry.id ? "text-white/50" : "text-zinc-400"
-                }`}
+              Journal
+            </h2>
+            <p
+              className="mt-0.5 text-[10px] italic text-[#8b90a3]"
+              style={SERIF}
+            >
+              field notes, written after midnight
+            </p>
+          </div>
+          <div className="text-right">
+            <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#c9a86a]/70">
+              private
+            </span>
+            <p className="font-mono text-[9px] text-[#5b6072]">
+              {ENTRIES.length} entries · 2019—2026
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Entries — a spine down the left, dates as nodes. */}
+      <div className="relative flex-1 overflow-y-auto px-5 pb-6 pt-4">
+        {/* The spine. */}
+        <div className="absolute bottom-4 left-[31px] top-4 w-px bg-[#c9a86a]/15" />
+
+        <div className="space-y-6">
+          {ENTRIES.map((entry, i) => (
+            <motion.article
+              key={entry.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.08 * i, duration: 0.45, ease: "easeOut" }}
+              className="relative pl-10"
+            >
+              {/* Date node on the spine. */}
+              <span className="absolute left-[27px] top-1.5 h-2 w-2 rounded-full border border-[#c9a86a]/50 bg-[#161a26]" />
+
+              {/* Date block. */}
+              <div className="flex items-baseline gap-2.5">
+                <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#c9a86a]">
+                  {entry.date}
+                </span>
+                <span className="font-mono text-[9px] text-[#5b6072]">
+                  {entry.meta}
+                </span>
+                <span className="text-[10px] opacity-70">{entry.moon}</span>
+              </div>
+
+              {/* Title + mood. */}
+              <h3
+                className="mt-1.5 text-[13.5px] italic leading-snug text-[#e8e2d4]"
+                style={SERIF}
               >
-                {formatDate(entry.updatedAt)}
-              </p>
-            </button>
+                {entry.title}
+              </h3>
+              <span className="mt-1 inline-block rounded-full border border-[#c9a86a]/20 px-2 py-px font-mono text-[8px] uppercase tracking-[0.14em] text-[#c9a86a]/60">
+                {entry.mood}
+              </span>
+
+              {/* Prose. */}
+              <div className="mt-2 space-y-2">
+                {entry.body.map((para, pi) => (
+                  <p
+                    key={pi}
+                    className="text-[11.5px] leading-[1.75] text-[#b9becd]"
+                    style={SERIF}
+                  >
+                    {para}
+                  </p>
+                ))}
+              </div>
+            </motion.article>
           ))}
         </div>
-      </div>
 
-      {/* Editor */}
-      <div className="flex flex-1 flex-col">
-        {activeId ? (
-          <>
-            <div className="flex items-center justify-between px-4 pt-3">
-              <input
-                value={title}
-                onChange={(e) => updateActive(e.target.value, body)}
-                placeholder="Title"
-                className="w-full bg-transparent text-sm font-semibold text-zinc-800 placeholder:text-zinc-300 focus:outline-none"
-              />
-              <button
-                onClick={() => deleteEntry(activeId)}
-                className="ml-2 shrink-0 rounded-md px-1.5 py-0.5 text-[10px] text-red-400 transition-colors hover:bg-red-50 hover:text-red-500"
-              >
-                Delete
-              </button>
-            </div>
-            <textarea
-              value={body}
-              onChange={(e) => updateActive(title, e.target.value)}
-              placeholder="Write something..."
-              className="flex-1 resize-none bg-transparent px-4 py-3 text-xs leading-relaxed text-zinc-700 placeholder:text-zinc-300 focus:outline-none"
-            />
-          </>
-        ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2">
-            <p className="text-xs text-zinc-400">Select an entry or create a new one.</p>
-            <button
-              onClick={createEntry}
-              className="rounded-lg bg-zinc-800 px-3 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-zinc-700"
-            >
-              New Entry
-            </button>
-          </div>
-        )}
+        {/* Closing line. */}
+        <p
+          className="mt-7 pl-10 text-[10px] italic text-[#5b6072]"
+          style={SERIF}
+        >
+          — written at the desk, always a little past midnight
+        </p>
       </div>
-
-      {/* Undo toast */}
-      <AnimatePresence>
-        {undoEntry && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-lg bg-zinc-800 px-3 py-1.5 shadow-lg"
-          >
-            <span className="text-[10px] text-white/70">Entry deleted</span>
-            <button
-              onClick={undoDelete}
-              className="text-[10px] font-semibold text-emerald-400 transition-colors hover:text-emerald-300"
-            >
-              Undo
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

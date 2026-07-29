@@ -1,73 +1,119 @@
 "use client";
 
+import { useState } from "react";
 import { PROJECTS } from "@/lib/projects";
 
 /**
- * WorkspaceApp — the projects portfolio.
- * Scrollable list of project cards with name, description, stack tags,
- * and external link. Hover: border brightens, slight lift.
+ * WorkspaceApp — the studio index.
+ *
+ * The central showcase. Editorial and confident: oversized project names,
+ * hairline rules, hover to reveal the story and the stack. Reads like a
+ * design studio's selected-works index — never a card grid.
  */
 
 export default function WorkspaceApp() {
+  const [active, setActive] = useState<string | null>(null);
+
+  const firstYear = PROJECTS[PROJECTS.length - 1]?.year ?? "—";
+  const lastYear = PROJECTS[0]?.year ?? "—";
+
   return (
-    <div className="flex flex-col gap-2 p-4">
-      {/* Header */}
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
-          Projects
-        </h2>
-        <span className="text-[10px] text-zinc-400">{PROJECTS.length} shipped</span>
+    <div className="flex h-full flex-col bg-[#faf8f4]">
+      {/* ——— Masthead ——— */}
+      <div className="shrink-0 border-b border-zinc-200 px-5 pb-4 pt-5">
+        <p className="font-mono text-[9px] uppercase tracking-[0.3em] text-zinc-400">
+          Anas Jameel — Selected Works
+        </p>
+        <div className="mt-2 flex items-baseline justify-between">
+          <h2 className="text-[22px] font-semibold tracking-tight text-zinc-900">
+            Workspace
+          </h2>
+          <span className="font-mono text-[10px] tabular-nums text-zinc-400">
+            {String(PROJECTS.length).padStart(2, "0")} projects · {firstYear}—{lastYear}
+          </span>
+        </div>
       </div>
 
-      {/* Project cards */}
-      {PROJECTS.map((project) => (
-        <a
-          key={project.index}
-          href={project.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group block rounded-lg border border-black/[0.06] bg-white/[0.45] p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-black/[0.1] hover:bg-white/[0.7] hover:shadow-sm"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              {/* Name + year */}
-              <div className="flex items-baseline gap-2">
-                <span className="font-mono text-[10px] text-zinc-400">
+      {/* ——— The index ——— */}
+      <div className="flex-1 overflow-y-auto px-5 py-1">
+        {PROJECTS.map((project) => {
+          const isActive = active === project.index;
+          return (
+            <a
+              key={project.index}
+              href={project.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onMouseEnter={() => setActive(project.index)}
+              onMouseLeave={() => setActive(null)}
+              onFocus={() => setActive(project.index)}
+              onBlur={() => setActive(null)}
+              className="group block border-b border-zinc-200/70 py-3.5 outline-none last:border-b-0"
+            >
+              {/* Index · name · year · arrow */}
+              <div className="flex items-baseline gap-3">
+                <span
+                  className="font-mono text-[10px] tabular-nums text-zinc-400 transition-colors"
+                  style={isActive ? { color: "var(--accent)" } : undefined}
+                >
                   {project.index}
                 </span>
-                <h3 className="text-sm font-medium text-zinc-800 transition-colors group-hover:text-zinc-950">
+                <h3
+                  className="flex-1 truncate text-[16px] font-semibold tracking-tight text-zinc-700 transition-colors"
+                  style={isActive ? { color: "var(--accent)" } : undefined}
+                >
                   {project.name}
                 </h3>
-                <span className="text-[10px] text-zinc-400">{project.year}</span>
+                <span className="font-mono text-[10px] tabular-nums text-zinc-400">
+                  {project.year}
+                </span>
+                <span
+                  className={`text-zinc-300 transition-all duration-300 ${
+                    isActive ? "translate-x-0.5 text-zinc-700" : ""
+                  }`}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M7 17L17 7M17 7H7M17 7v10" />
+                  </svg>
+                </span>
               </div>
 
-              {/* Description */}
-              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-500">
-                {project.description}
-              </p>
-
-              {/* Stack tags */}
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {project.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-full border border-black/[0.07] bg-white/[0.5] px-2 py-0.5 text-[9px] font-medium tracking-wide text-zinc-500"
-                  >
-                    {tech}
-                  </span>
-                ))}
+              {/* Reveal — the story and the stack */}
+              <div
+                className={`grid transition-all duration-300 ease-out ${
+                  isActive ? "mt-2 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <p className="pl-7 pr-6 text-[11px] leading-relaxed text-zinc-500">
+                    {project.description}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5 pl-7">
+                    <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-white">
+                      {project.category}
+                    </span>
+                    {project.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-full border border-zinc-300 px-2 py-0.5 text-[8px] font-medium tracking-wide text-zinc-500"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
-            </div>
+            </a>
+          );
+        })}
+      </div>
 
-            {/* External link arrow */}
-            <span className="mt-1 shrink-0 text-zinc-300 transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-zinc-600">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M7 17L17 7M17 7H7M17 7v10" />
-              </svg>
-            </span>
-          </div>
-        </a>
-      ))}
+      {/* ——— Colophon ——— */}
+      <div className="shrink-0 border-t border-zinc-200 px-5 py-2.5">
+        <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-400">
+          hover a row for the story · click to open
+        </p>
+      </div>
     </div>
   );
 }

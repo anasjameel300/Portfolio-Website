@@ -4,98 +4,156 @@ import { useState } from "react";
 import { PROJECTS } from "@/lib/projects";
 
 /**
- * ArchivesApp — project history timeline.
- * Visual identity: warm archive, sepia tones, year section dividers.
- * Feels like browsing a physical catalog or library index.
+ * ArchivesApp — the project registry, kept like a historical ledger.
+ *
+ * Per the workspace PRD: Editorial. Clean. Warm. Cream background.
+ * Timeline. Projects grouped by year. A scrolling vertical archive that
+ * feels like opening historical records. So the Archives is a registry:
+ * parchment, record numbers, file-folder year tabs, and an ACCESSIONED
+ * stamp on every entry. The Workspace is the gallery; this is the vault.
  */
+
+const SERIF = { fontFamily: "Georgia, 'Times New Roman', serif" } as const;
+const MONO = { fontFamily: "'Courier New', Courier, monospace" } as const;
 
 export default function ArchivesApp() {
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  // Sort by year descending and group by year.
+  // Group by year, newest first.
   const sorted = [...PROJECTS].sort((a, b) => b.year.localeCompare(a.year));
   const years = [...new Set(sorted.map((p) => p.year))];
 
   return (
-    <div className="flex h-full flex-col bg-amber-50/30">
-      {/* Header — warm archive feel */}
-      <div className="shrink-0 border-b border-amber-200/40 px-4 py-3">
-        <div className="flex items-center gap-2">
-          <span className="text-sm">🗂️</span>
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-amber-900/70">
-            Archives
-          </h2>
+    <div className="flex h-full flex-col overflow-hidden bg-[#f2e8d5]">
+      {/* Ledger cover plate — double rule, like a bound register. */}
+      <div className="shrink-0 border-b-4 border-double border-[#a08c6b]/50 px-5 pb-3.5 pt-4">
+        <div className="flex items-start justify-between">
+          <div>
+            <h2
+              className="text-[16px] font-semibold uppercase tracking-[0.24em] text-[#4a3f30]"
+              style={SERIF}
+            >
+              Archives
+            </h2>
+            <p className="mt-1 text-[10px] italic text-[#8a7c66]" style={SERIF}>
+              the project registry · historical record
+            </p>
+          </div>
+          <div className="text-right" style={MONO}>
+            <p className="text-[9px] tracking-[0.14em] text-[#8a7c66]">
+              {PROJECTS.length} RECORDS
+            </p>
+            <p className="text-[9px] tracking-[0.14em] text-[#a0522d]">
+              EST. 2019
+            </p>
+          </div>
         </div>
-        <p className="mt-1 font-mono text-[9px] text-amber-700/50">
-          {PROJECTS.length} records · {sorted[sorted.length - 1]?.year}—{sorted[0]?.year}
-        </p>
       </div>
 
-      {/* Timeline grouped by year */}
-      <div className="flex-1 overflow-y-auto px-4 py-3">
+      {/* The vault — scrolling record shelves. */}
+      <div className="flex-1 overflow-y-auto px-5 pb-6 pt-4">
         {years.map((year) => {
           const yearProjects = sorted.filter((p) => p.year === year);
           return (
             <div key={year} className="mb-5 last:mb-0">
-              {/* Year divider */}
-              <div className="mb-3 flex items-center gap-2">
-                <span className="font-mono text-[13px] font-bold tabular-nums text-amber-800/80">
+              {/* File-folder tab for the year. */}
+              <div className="mb-2 flex items-end">
+                <span
+                  className="rounded-t-md border border-b-0 border-[#c9b896] bg-[#e9dcc3] px-3 py-1 text-[11px] font-bold tabular-nums tracking-[0.18em] text-[#6b5b42]"
+                  style={MONO}
+                >
                   {year}
                 </span>
-                <div className="h-px flex-1 bg-gradient-to-r from-amber-300/50 to-transparent" />
+                <div className="h-px flex-1 bg-[#c9b896]" />
+                <span className="pb-0.5 pl-2 text-[8px] tracking-[0.14em] text-[#a08c66]" style={MONO}>
+                  {yearProjects.length} FILE{yearProjects.length > 1 ? "S" : ""}
+                </span>
               </div>
 
-              {/* Entries */}
-              <div className="space-y-2 border-l-2 border-amber-200/50 pl-4">
-                {yearProjects.map((project) => (
-                  <div key={project.index} className="relative">
-                    {/* Timeline node */}
-                    <span className="absolute -left-[21px] top-2 h-2 w-2 rounded-full border-2 border-amber-400/60 bg-amber-50" />
-
-                    <button
-                      onClick={() => setExpanded(expanded === project.index ? null : project.index)}
-                      className="w-full rounded-lg px-3 py-2 text-left transition-colors hover:bg-amber-100/40"
+              {/* Records. */}
+              <div className="space-y-1.5">
+                {yearProjects.map((project) => {
+                  const isOpen = expanded === project.index;
+                  return (
+                    <div
+                      key={project.index}
+                      className={`border bg-[#f7f0e1] transition-colors ${
+                        isOpen ? "border-[#a0522d]/50" : "border-[#d4c4a8]"
+                      }`}
                     >
-                      <span className="text-[11px] font-semibold text-zinc-700">
-                        {project.name}
-                      </span>
-                      <span className="ml-2 text-[9px] text-amber-600/60">
-                        {project.category}
-                      </span>
-                    </button>
+                      <button
+                        onClick={() => setExpanded(isOpen ? null : project.index)}
+                        className="flex w-full items-center gap-3 px-3 py-2 text-left"
+                      >
+                        {/* Record number. */}
+                        <span className="w-14 shrink-0 text-[9px] tabular-nums tracking-[0.1em] text-[#a08c66]" style={MONO}>
+                          REC-{project.index}
+                        </span>
+                        {/* Name. */}
+                        <span className="flex-1 text-[12.5px] font-medium text-[#4a3f30]" style={SERIF}>
+                          {project.name}
+                        </span>
+                        {/* Category. */}
+                        <span className="text-[9px] italic text-[#8a7c66]" style={SERIF}>
+                          {project.category}
+                        </span>
+                        {/* Expand cue. */}
+                        <span className="w-4 text-center text-[10px] text-[#a0522d]" style={MONO}>
+                          {isOpen ? "−" : "+"}
+                        </span>
+                      </button>
 
-                    {/* Expanded card */}
-                    {expanded === project.index && (
-                      <div className="mx-2 mb-2 rounded-lg border border-amber-200/40 bg-white/70 p-3 shadow-sm">
-                        <p className="text-[10px] leading-relaxed text-zinc-600">
-                          {project.description}
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-1">
-                          {project.stack.map((tech) => (
+                      {/* Opened record card. */}
+                      {isOpen && (
+                        <div className="border-t border-dashed border-[#c9b896] px-3 pb-3 pt-2.5">
+                          <p className="text-[10.5px] leading-relaxed text-[#5c4f3d]" style={SERIF}>
+                            {project.description}
+                          </p>
+                          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                            {project.stack.map((tech) => (
+                              <span
+                                key={tech}
+                                className="border border-[#c9b896] bg-[#e9dcc3] px-1.5 py-0.5 text-[8.5px] text-[#6b5b42]"
+                                style={MONO}
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                            {/* Accessioned stamp. */}
                             <span
-                              key={tech}
-                              className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[9px] text-amber-800/70"
+                              className="ml-auto -rotate-3 border border-[#b0413e]/60 px-1.5 py-px text-[8px] font-bold tracking-[0.16em] text-[#b0413e]/80"
+                              style={MONO}
                             >
-                              {tech}
+                              ACCESSIONED {project.year}
                             </span>
-                          ))}
+                          </div>
+                          <a
+                            href={project.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2.5 inline-block text-[10px] font-medium text-[#a0522d] underline decoration-[#a0522d]/40 underline-offset-2 transition-colors hover:text-[#7c3d20]"
+                            style={SERIF}
+                          >
+                            retrieve full record →
+                          </a>
                         </div>
-                        <a
-                          href={project.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-2 inline-block text-[10px] font-medium text-amber-700 underline decoration-amber-300 underline-offset-2 transition-colors hover:text-amber-900"
-                        >
-                          View project →
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                ))}
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           );
         })}
+
+        {/* End of records. */}
+        <div className="mt-6 flex items-center gap-3">
+          <div className="h-px flex-1 bg-[#c9b896]" />
+          <span className="text-[9px] uppercase tracking-[0.2em] text-[#a08c66]" style={MONO}>
+            end of records
+          </span>
+          <div className="h-px flex-1 bg-[#c9b896]" />
+        </div>
       </div>
     </div>
   );
