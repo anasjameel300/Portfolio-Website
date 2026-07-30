@@ -17,6 +17,7 @@ import MemoryApp from "./apps/MemoryApp";
 import IdeasApp from "./apps/IdeasApp";
 import GarageApp from "./apps/GarageApp";
 import SettingsApp from "./apps/SettingsApp";
+import DevToolsApp from "./apps/DevToolsApp";
 
 /**
  * Act 8 — The Desktop.
@@ -49,12 +50,13 @@ const APPS: AppDef[] = [
   { id: "ideas", label: "Ideas", title: "Ideas", Object: APP_OBJECTS.ideas },
   { id: "garage", label: "Garage", title: "Garage", Object: APP_OBJECTS.garage },
   { id: "settings", label: "Settings", title: "Settings", Object: APP_OBJECTS.settings },
+  { id: "devtools", label: "Dev Tools", title: "Dev Tools", Object: APP_OBJECTS.devtools },
 ];
 
 /** Core apps shown in the dock. */
 const DOCK_APPS: AppId[] = ["workspace", "terminal", "journal", "contact"];
 /** Secondary apps shown as desktop icons. */
-const DESKTOP_APPS: AppId[] = ["archives", "experiments", "memory", "ideas", "garage", "settings"];
+const DESKTOP_APPS: AppId[] = ["archives", "experiments", "memory", "ideas", "garage", "settings", "devtools"];
 
 /* ——— Window content renderer ——— */
 function WindowContent({ app }: { app: AppDef }) {
@@ -79,6 +81,8 @@ function WindowContent({ app }: { app: AppDef }) {
       return <GarageApp />;
     case "settings":
       return <SettingsApp />;
+    case "devtools":
+      return <DevToolsApp />;
     default:
       return null;
   }
@@ -438,6 +442,7 @@ export default function Desktop() {
       items: [
         { label: "Experiments", action: () => openWindow("experiments") },
         { label: "Garage", action: () => openWindow("garage") },
+        { label: "Developer Tools", action: () => openWindow("devtools") },
         { separator: true, label: "" },
         { label: "Terminal", action: () => openWindow("terminal") },
       ],

@@ -230,6 +230,30 @@ export function ToolkitObject({ size = 36, className }: ObjectProps) {
   );
 }
 
+/* ——— DevTools: yellow-jacket multimeter with LCD + dial ——— */
+export function MultimeterObject({ size = 36, className }: ObjectProps) {
+  return (
+    <svg {...base} width={size} height={size} className={className}>
+      {/* rubber jacket — safety yellow */}
+      <rect x="11" y="6.5" width="26" height="35" rx="4.2" fill="rgba(232,184,58,0.97)" stroke="rgba(176,132,28,0.95)" strokeWidth="1.6" />
+      {/* inner body — charcoal */}
+      <rect x="14" y="9.5" width="20" height="29" rx="2.4" fill="rgba(58,63,71,0.97)" stroke="rgba(120,126,138,0.9)" strokeWidth="1.2" />
+      {/* LCD readout — pale green */}
+      <rect x="16.5" y="12.5" width="15" height="7.5" rx="1" fill="rgba(207,232,200,0.97)" stroke="rgba(120,140,110,0.9)" strokeWidth="1" />
+      <path d="M19 16.2h2.4M22.6 16.2h2.4M26.2 16.2h2.4" stroke="rgba(47,58,40,0.9)" strokeWidth="1.5" />
+      {/* rotary dial */}
+      <circle cx="24" cy="27.5" r="5" fill="rgba(42,46,53,0.97)" stroke="rgba(140,146,158,0.9)" strokeWidth="1.2" />
+      <path d="M24 27.5l2.8-3.2" stroke="#e8b83a" strokeWidth="1.6" />
+      <circle cx="24" cy="27.5" r="1" fill="rgba(160,166,178,0.95)" />
+      {/* dial tick marks */}
+      <path d="M24 20.8v1.4M17.8 27.5h1.4M28.8 27.5h1.4" stroke="rgba(160,166,178,0.8)" strokeWidth="1" />
+      {/* probe jacks — red + black */}
+      <circle cx="19.5" cy="35.5" r="1.6" fill="rgba(212,74,58,0.97)" stroke="rgba(150,48,38,0.9)" strokeWidth="0.9" />
+      <circle cx="28.5" cy="35.5" r="1.6" fill="rgba(30,32,38,0.97)" stroke="rgba(120,126,138,0.9)" strokeWidth="0.9" />
+    </svg>
+  );
+}
+
 /* ——— Registry: app id → object illustration ——— */
 export const APP_OBJECTS: Record<string, React.ComponentType<ObjectProps>> = {
   workspace: LampObject,
@@ -242,4 +266,5 @@ export const APP_OBJECTS: Record<string, React.ComponentType<ObjectProps>> = {
   ideas: NotebookObject,
   garage: BlueprintObject,
   settings: ToolkitObject,
+  devtools: MultimeterObject,
 };

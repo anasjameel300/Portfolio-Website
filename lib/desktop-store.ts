@@ -20,7 +20,8 @@ export type AppId =
   | "terminal"
   | "garage"
   | "contact"
-  | "settings";
+  | "settings"
+  | "devtools";
 
 export interface WindowState {
   id: AppId;
@@ -82,6 +83,7 @@ const APP_SIZES: Record<AppId, { width: number; height: number }> = {
   garage: { width: 500, height: 400 },
   contact: { width: 400, height: 360 },
   settings: { width: 500, height: 460 },
+  devtools: { width: 580, height: 470 },
 };
 
 /** Cascade offset so multiple windows don't perfectly overlap. */
