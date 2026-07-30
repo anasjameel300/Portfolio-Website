@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PROJECTS } from "@/lib/projects";
+import { useAmbientStore } from "@/lib/ambient-store";
 
 /**
  * WorkspaceApp — the studio index.
@@ -13,6 +14,7 @@ import { PROJECTS } from "@/lib/projects";
 
 export default function WorkspaceApp() {
   const [active, setActive] = useState<string | null>(null);
+  const bumpProjectOpen = useAmbientStore((s) => s.bumpProjectOpen);
 
   const firstYear = PROJECTS[PROJECTS.length - 1]?.year ?? "—";
   const lastYear = PROJECTS[0]?.year ?? "—";
@@ -48,6 +50,7 @@ export default function WorkspaceApp() {
               onMouseLeave={() => setActive(null)}
               onFocus={() => setActive(project.index)}
               onBlur={() => setActive(null)}
+              onClick={() => bumpProjectOpen()}
               className="group block border-b border-zinc-200/70 py-3.5 outline-none last:border-b-0"
             >
               {/* Index · name · year · arrow */}

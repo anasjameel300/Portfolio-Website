@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { getWallpaper, nextWallpaper } from "./wallpapers";
+import { ambientAudio } from "./ambient-audio";
 
 /**
  * Desktop OS store — manages open windows, z-ordering, focus, and
@@ -138,12 +139,14 @@ export const useDesktopStore = create<DesktopState>()(
           windows: { ...state.windows, [id]: newWindow },
           zCounter: z,
         });
+        ambientAudio.playUi("open");
       },
 
       closeWindow: (id) => {
         const state = get();
         const { [id]: _, ...rest } = state.windows;
         set({ windows: rest, lastClosedId: id, lastClosedAt: Date.now() });
+        ambientAudio.playUi("close");
       },
 
       minimizeWindow: (id) => {

@@ -18,6 +18,9 @@ import IdeasApp from "./apps/IdeasApp";
 import GarageApp from "./apps/GarageApp";
 import SettingsApp from "./apps/SettingsApp";
 import DevToolsApp from "./apps/DevToolsApp";
+import { useAmbientStore } from "@/lib/ambient-store";
+import { ambientAudio } from "@/lib/ambient-audio";
+import { StatusStrip, AudioControl, DevOverlay, AchievementToast } from "./Ambient";
 
 /**
  * Act 8 — The Desktop.
@@ -250,13 +253,15 @@ function WeatherPanel({ onClose }: { onClose: () => void }) {
 }
 
 /* ——— Boot whisper — poetic onboarding moment ——— */
-function BootWhisper() {
+function BootWhisper({ visitCount }: { visitCount: number }) {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     const t = setTimeout(() => setVisible(false), 5000);
     return () => clearTimeout(t);
   }, []);
+
+  const isReturn = visitCount > 1;
 
   return (
     <AnimatePresence>
@@ -269,7 +274,7 @@ function BootWhisper() {
           className="pointer-events-none absolute inset-0 z-[100] flex items-center justify-center"
         >
           <p className="text-[13px] font-light tracking-[0.2em] text-white/60">
-            the system is yours
+            {isReturn ? `welcome back · visit #${visitCount}` : "the system is yours"}
           </p>
         </motion.div>
       )}
@@ -381,6 +386,16 @@ export default function Desktop() {
   const reducedMotion = useDesktopStore((s) => s.reducedMotion);
   const cycleWallpaper = useDesktopStore((s) => s.cycleWallpaper);
 
+  /* ——— Ambient (living workspace) ——— */
+  const visitCount = useAmbientStore((s) => s.visitCount);
+  const appsOpened = useAmbientStore((s) => s.appsOpened);
+  const achievementShown = useAmbientStore((s) => s.achievementShown);
+  const devMode = useAmbientStore((s) => s.devMode);
+  const registerVisit = useAmbientStore((s) => s.registerVisit);
+  const markAppOpened = useAmbientStore((s) => s.markAppOpened);
+  const setAchievementShown = useAmbientStore((s) => s.setAchievementShown);
+  const toggleDevMode = useAmbientStore((s) => s.toggleDevMode);
+
   const wallpaper = getWallpaper(wallpaperId);
   const accent = accentOverride ?? wallpaper.accent;
   // Manual overrides derive their own soft glow; wallpapers ship one.
@@ -390,6 +405,7 @@ export default function Desktop() {
   const [showWeather, setShowWeather] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [hinted, setHinted] = useState(false);
+  const [showAchievement, setShowAchievement] = useState(false);
   const clock = useClock(clockFormat);
 
   // One-time hint animation for interactive elements after 3.2s.
@@ -397,6 +413,57 @@ export default function Desktop() {
     const t = setTimeout(() => setHinted(true), 3200);
     return () => clearTimeout(t);
   }, []);
+
+  // Register the visit once on mount (drives the return-visit greeting).
+  useEffect(() => {
+    registerVisit();
+  }, [registerVisit]);
+
+  // Wake the audio engine on the first gesture and sync stored preferences.
+  useEffect(() => {
+    const wake = () => {
+      ambientAudio.ensure();
+      const { audioMuted, audioScene } = useAmbientStore.getState();
+      ambientAudio.setMuted(audioMuted);
+      ambientAudio.setScene(audioScene);
+      window.removeEventListener("pointerdown", wake);
+    };
+    window.addEventListener("pointerdown", wake);
+    return () => window.removeEventListener("pointerdown", wake);
+  }, []);
+
+  // Record every app that has ever been opened (open-all achievement).
+  useEffect(() => {
+    Object.keys(windows).forEach((id) => markAppOpened(id));
+  }, [windows, markAppOpened]);
+
+  // Opened every app → achievement toast (once ever).
+  useEffect(() => {
+    const allOpened = APPS.every((a) => appsOpened.includes(a.id));
+    if (allOpened && !achievementShown) {
+      setAchievementShown();
+      setShowAchievement(true);
+      ambientAudio.playUi("achievement");
+      const t = window.setTimeout(() => setShowAchievement(false), 4600);
+      return () => window.clearTimeout(t);
+    }
+  }, [appsOpened, achievementShown, setAchievementShown]);
+
+  // Logo × 5 → hidden dev mode.
+  const logoClicks = useRef(0);
+  const logoTimer = useRef<number | null>(null);
+  const handleLogoClick = useCallback(() => {
+    logoClicks.current += 1;
+    if (logoTimer.current) window.clearTimeout(logoTimer.current);
+    logoTimer.current = window.setTimeout(() => {
+      logoClicks.current = 0;
+    }, 1800);
+    if (logoClicks.current >= 5) {
+      logoClicks.current = 0;
+      toggleDevMode();
+      ambientAudio.playUi("achievement");
+    }
+  }, [toggleDevMode]);
 
   const cycleClockFormat = useCallback(() => {
     setClockFormat((prev) => {
@@ -509,13 +576,23 @@ export default function Desktop() {
       >
         {/* Left: logo + menus */}
         <div className="flex items-center gap-1">
-          <span className="mr-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-white/90">
+          <button
+            type="button"
+            onClick={handleLogoClick}
+            title="anas.os"
+            className="mr-2 flex cursor-pointer select-none items-center gap-1.5 rounded-md px-1 py-0.5 text-[11px] font-semibold tracking-wide text-white/90 transition-colors hover:bg-white/[0.06]"
+          >
             <span
               className="h-1.5 w-1.5 rounded-full transition-colors duration-500"
               style={{ background: "var(--accent)", boxShadow: "0 0 7px var(--accent-soft)" }}
             />
             anas<span className="text-white/50">.os</span>
-          </span>
+            {devMode && (
+              <span className="rounded bg-emerald-400/20 px-1 py-px font-mono text-[7px] uppercase tracking-widest text-emerald-300">
+                dev
+              </span>
+            )}
+          </button>
           <nav className="hidden items-center gap-0.5 sm:flex">
             {menus.map((menu) => (
               <MenuDropdown
@@ -531,6 +608,9 @@ export default function Desktop() {
 
         {/* Right: system indicators */}
         <div className="flex items-center gap-3">
+          {/* Ambient audio — mute always available */}
+          <AudioControl />
+
           {/* Weather */}
           <div className="relative hidden sm:block">
             <motion.button
@@ -575,7 +655,16 @@ export default function Desktop() {
         }}
       >
         {/* Boot whisper */}
-        <BootWhisper />
+        <BootWhisper visitCount={visitCount} />
+
+        {/* Ambient status strip (bottom-left) */}
+        <StatusStrip />
+
+        {/* Hidden dev-mode readout */}
+        <DevOverlay />
+
+        {/* Open-all-apps achievement */}
+        <AchievementToast show={showAchievement} />
 
         {/* Desktop icons (left side) */}
         <div className="absolute left-3 top-4 flex flex-col gap-1">

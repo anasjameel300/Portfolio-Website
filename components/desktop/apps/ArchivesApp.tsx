@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PROJECTS } from "@/lib/projects";
+import { useAmbientStore } from "@/lib/ambient-store";
 
 /**
  * ArchivesApp — the project registry, kept like a historical ledger.
@@ -18,6 +19,7 @@ const MONO = { fontFamily: "'Courier New', Courier, monospace" } as const;
 
 export default function ArchivesApp() {
   const [expanded, setExpanded] = useState<string | null>(null);
+  const bumpProjectOpen = useAmbientStore((s) => s.bumpProjectOpen);
 
   // Group by year, newest first.
   const sorted = [...PROJECTS].sort((a, b) => b.year.localeCompare(a.year));
@@ -131,6 +133,7 @@ export default function ArchivesApp() {
                             href={project.href}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={() => bumpProjectOpen()}
                             className="mt-2.5 inline-block text-[10px] font-medium text-[#a0522d] underline decoration-[#a0522d]/40 underline-offset-2 transition-colors hover:text-[#7c3d20]"
                             style={SERIF}
                           >
