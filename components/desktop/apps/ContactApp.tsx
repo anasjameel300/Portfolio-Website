@@ -2,14 +2,21 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { PROFILE } from "@/lib/projects";
+import { useDesktopStore } from "@/lib/desktop-store";
 
 /**
  * ContactApp — "Radio." A conversation over the airwaves.
  *
  * Per the workspace PRD, Radio replaces the chatbot. It should feel like
  * tuning into a late-night transmission and talking to Anas directly —
- * never a generic assistant. Replies arrive slowly with a warm tube glow,
- * driven by a lightweight keyword engine written in a real voice.
+ * never a generic assistant.
+ *
+ * Phase 4 deepens the hardware: a canvas of soft static that breathes
+ * (and brightens while transmitting), a VU signal meter that comes alive
+ * on air, a "tuning in" burst of static before each reply lands, and a
+ * speaker-grille + tube-glow warmth. Replies still arrive slowly, typed
+ * out like a voice coming through the speaker — driven by a lightweight
+ * keyword engine written in a real voice.
  */
 
 interface Transmission {
@@ -109,7 +116,88 @@ const SOCIALS = [
   { label: "linkedin", href: PROFILE.linkedin },
 ];
 
+/* ——— Soft static — a small canvas of gentle noise, scaled up ——— */
+function SoftStatic({ active, calm }: { active: boolean; calm: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const w = 110;
+    const h = 80;
+    canvas.width = w;
+    canvas.height = h;
+
+    const draw = () => {
+      const img = ctx.createImageData(w, h);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.random() * 255;
+        img.data[i] = v;
+        img.data[i + 1] = v;
+        img.data[i + 2] = v;
+        img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    };
+
+    draw();
+    // Calm mode: a single still frame of grain, no flicker.
+    if (calm) return;
+
+    const iv = setInterval(draw, 90);
+    return () => clearInterval(iv);
+  }, [calm]);
+
+  return (
+    <canvas
+      ref={ref}
+      className="pointer-events-none absolute inset-0 z-10 h-full w-full transition-opacity duration-500"
+      style={{
+        opacity: active ? 0.075 : 0.035,
+        mixBlendMode: "screen",
+        imageRendering: "pixelated",
+      }}
+    />
+  );
+}
+
+/* ——— VU signal meter — bars that breathe while on air ——— */
+function VuMeter({ live, calm }: { live: boolean; calm: boolean }) {
+  const [levels, setLevels] = useState<number[]>(() => Array(7).fill(0.16));
+
+  useEffect(() => {
+    if (!live || calm) {
+      setLevels(Array(7).fill(0.16));
+      return;
+    }
+    const iv = setInterval(() => {
+      setLevels(Array(7).fill(0).map(() => 0.22 + Math.random() * 0.78));
+    }, 320);
+    return () => clearInterval(iv);
+  }, [live, calm]);
+
+  return (
+    <div className="flex items-end gap-1.5">
+      <span className="font-mono text-[7px] tracking-[0.18em] text-amber-100/30">SIG</span>
+      <div className="flex h-3.5 items-end gap-[3px]">
+        {levels.map((lv, i) => (
+          <span
+            key={i}
+            className="w-[3px] rounded-sm bg-amber-400 transition-all duration-300 ease-out"
+            style={{ height: `${lv * 100}%`, opacity: live ? 0.85 : 0.3 }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function ContactApp() {
+  const calm = useDesktopStore((s) => s.reducedMotion);
+
   const [messages, setMessages] = useState<Transmission[]>([
     {
       id: "boot",
@@ -120,6 +208,7 @@ export default function ContactApp() {
   const [input, setInput] = useState("");
   const [incoming, setIncoming] = useState("");
   const [onAir, setOnAir] = useState(false);
+  const [tuning, setTuning] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const typingRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pendingRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -127,7 +216,7 @@ export default function ContactApp() {
   // Keep the log pinned to the latest transmission.
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-  }, [messages, incoming]);
+  }, [messages, incoming, tuning]);
 
   // Clear timers on unmount.
   useEffect(
@@ -145,10 +234,12 @@ export default function ContactApp() {
       setInput("");
       setMessages((prev) => [...prev, { id: `you-${Date.now()}`, from: "you", text }]);
       setOnAir(true);
+      setTuning(true);
 
       const reply = getReply(text);
-      // A beat of static, then the reply types itself in.
+      // A beat of static while we tune in, then the reply types itself in.
       pendingRef.current = setTimeout(() => {
+        setTuning(false);
         let i = 0;
         typingRef.current = setInterval(() => {
           i += 1;
@@ -160,26 +251,38 @@ export default function ContactApp() {
             setMessages((prev) => [...prev, { id: `anas-${Date.now()}`, from: "anas", text: reply }]);
             setOnAir(false);
           }
-        }, 16);
-      }, 650);
+        }, 20);
+      }, 750);
     },
     [onAir],
   );
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-[#17120d] text-amber-100/80">
-      {/* Scanlines + warm tube vignette */}
+      {/* Soft static — breathes, brightens while transmitting. */}
+      <SoftStatic active={onAir} calm={calm} />
+
+      {/* Scanlines + warm tube vignette (glow deepens on air). */}
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.04]"
         style={{ background: "repeating-linear-gradient(0deg, transparent 0 2px, #fff 2px 3px)" }}
       />
       <div
-        className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(240,160,92,0.12) 0%, transparent 60%)" }}
+        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+        style={{
+          opacity: onAir ? 1 : 0.6,
+          background: "radial-gradient(ellipse at 50% 0%, rgba(240,160,92,0.14) 0%, transparent 60%)",
+        }}
       />
 
-      {/* ——— Tuner header ——— */}
-      <div className="relative shrink-0 border-b border-amber-500/15 px-4 pb-3 pt-3.5">
+      {/* ——— Tuner header — speaker-grille warmth behind the dial ——— */}
+      <div
+        className="relative shrink-0 border-b border-amber-500/15 px-4 pb-3 pt-3.5"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(90deg, rgba(240,160,92,0.03) 0 1px, transparent 1px 4px)",
+        }}
+      >
         <div className="flex items-start justify-between">
           <div>
             <p className="font-mono text-[13px] font-bold tracking-[0.25em] text-amber-300">
@@ -206,36 +309,42 @@ export default function ContactApp() {
           </div>
         </div>
 
-        {/* Frequency ticks */}
+        {/* Frequency ticks with a lit needle at 88.7 */}
         <div className="mt-3 flex h-3 items-end gap-[3px]">
           {Array.from({ length: 40 }).map((_, i) => (
             <span
               key={i}
-              className="w-px bg-amber-500/25"
-              style={{ height: i % 5 === 0 ? "100%" : "45%" }}
+              className={`w-px ${i === 27 ? "bg-amber-300" : "bg-amber-500/25"}`}
+              style={{
+                height: i % 5 === 0 ? "100%" : "45%",
+                boxShadow: i === 27 ? "0 0 6px rgba(252,211,77,0.8)" : undefined,
+              }}
             />
           ))}
           <span className="ml-1 -translate-y-0.5 font-mono text-[8px] text-amber-400/70">◉ 88.7</span>
         </div>
 
-        {/* Socials pinned to the dial */}
-        <div className="mt-2.5 flex items-center gap-3">
-          {SOCIALS.map((s) => (
-            <a
-              key={s.label}
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono text-[9px] tracking-[0.15em] text-amber-200/45 underline decoration-amber-500/30 underline-offset-2 transition-colors hover:text-amber-200"
-            >
-              {s.label}
-            </a>
-          ))}
+        {/* Socials on the dial + live VU meter */}
+        <div className="mt-2.5 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            {SOCIALS.map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-[9px] tracking-[0.15em] text-amber-200/45 underline decoration-amber-500/30 underline-offset-2 transition-colors hover:text-amber-200"
+              >
+                {s.label}
+              </a>
+            ))}
+          </div>
+          <VuMeter live={onAir} calm={calm} />
         </div>
       </div>
 
       {/* ——— Transmission log ——— */}
-      <div ref={scrollRef} className="relative flex-1 space-y-3.5 overflow-y-auto px-4 py-4">
+      <div ref={scrollRef} className="relative z-20 flex-1 space-y-3.5 overflow-y-auto px-4 py-4">
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.from === "you" ? "justify-end" : "justify-start"}`}>
             <div className={`max-w-[82%] ${m.from === "you" ? "text-right" : "text-left"}`}>
@@ -259,14 +368,20 @@ export default function ContactApp() {
           </div>
         ))}
 
-        {/* Incoming transmission — types itself in */}
+        {/* Incoming transmission — tunes in, then types itself out. */}
         {onAir && (
           <div className="flex justify-start">
             <div className="max-w-[82%] text-left">
               <p className="mb-1 font-mono text-[8px] tracking-[0.2em] text-amber-400/60">◂ ANAS</p>
               <p className="inline-block rounded-lg border border-amber-500/15 bg-amber-500/[0.07] px-3 py-2 text-[11px] leading-relaxed text-amber-100/90">
-                {incoming || <span className="text-amber-400/50">· · ·</span>}
-                <span className="ml-0.5 inline-block h-3 w-[5px] animate-pulse bg-amber-400/70 align-middle" />
+                {tuning ? (
+                  <span className="tracking-[0.2em] text-amber-400/60">· · tuning in · ·</span>
+                ) : (
+                  <>
+                    {incoming || <span className="text-amber-400/50">· · ·</span>}
+                    <span className="ml-0.5 inline-block h-3 w-[5px] animate-pulse bg-amber-400/70 align-middle" />
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -274,7 +389,7 @@ export default function ContactApp() {
       </div>
 
       {/* ——— Tune-in suggestions ——— */}
-      <div className="relative shrink-0 px-4 pb-2">
+      <div className="relative z-20 shrink-0 px-4 pb-2">
         <div className="flex flex-wrap gap-1.5">
           {SUGGESTIONS.map((s) => (
             <button
@@ -295,7 +410,7 @@ export default function ContactApp() {
           e.preventDefault();
           transmit(input);
         }}
-        className="relative flex shrink-0 items-center gap-2 border-t border-amber-500/15 px-4 py-3"
+        className="relative z-20 flex shrink-0 items-center gap-2 border-t border-amber-500/15 px-4 py-3"
       >
         <input
           value={input}
