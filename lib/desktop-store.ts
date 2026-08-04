@@ -64,6 +64,7 @@ interface DesktopState {
   minimizeWindow: (id: AppId) => void;
   restoreWindow: (id: AppId) => void;
   focusWindow: (id: AppId) => void;
+  updateWindow: (id: AppId, data: Partial<WindowState>) => void;
   setIconsReady: () => void;
   setWallpaper: (id: string) => void;
   cycleWallpaper: () => void;
@@ -187,6 +188,19 @@ export const useDesktopStore = create<DesktopState>()(
             [id]: { ...win, z },
           },
           zCounter: z,
+        });
+      },
+
+      updateWindow: (id, data) => {
+        set((state) => {
+          const win = state.windows[id];
+          if (!win) return state;
+          return {
+            windows: {
+              ...state.windows,
+              [id]: { ...win, ...data },
+            },
+          };
         });
       },
 

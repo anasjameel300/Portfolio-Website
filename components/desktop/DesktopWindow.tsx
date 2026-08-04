@@ -1,7 +1,7 @@
 "use client";
 
-import { type ReactNode } from "react";
-import { motion, useDragControls } from "framer-motion";
+import { type ReactNode, useEffect } from "react";
+import { motion, useDragControls, useMotionValue } from "framer-motion";
 import { useDesktopStore, type AppId } from "@/lib/desktop-store";
 
 /**
@@ -23,7 +23,18 @@ export default function DesktopWindow({ id, title, children }: DesktopWindowProp
   const windows = useDesktopStore((s) => s.windows);
   const closeWindow = useDesktopStore((s) => s.closeWindow);
   const focusWindow = useDesktopStore((s) => s.focusWindow);
+  const updateWindow = useDesktopStore((s) => s.updateWindow);
   const dragControls = useDragControls();
+
+  const width = useMotionValue(win?.width ?? 400);
+  const height = useMotionValue(win?.height ?? 300);
+
+  useEffect(() => {
+    if (win) {
+      width.set(win.width);
+      height.set(win.height);
+    }
+  }, [win?.width, win?.height, width, height]);
 
   if (!win || win.minimized) return null;
 
@@ -44,8 +55,8 @@ export default function DesktopWindow({ id, title, children }: DesktopWindowProp
       onPointerDown={() => focusWindow(id)}
       className="desktop-window fixed flex flex-col overflow-hidden"
       style={{
-        width: `min(${win.width}px, 92vw)`,
-        height: `min(${win.height}px, 78vh)`,
+        width,
+        height,
         left: win.x,
         top: win.y,
         zIndex: win.z,
@@ -88,6 +99,27 @@ export default function DesktopWindow({ id, title, children }: DesktopWindowProp
       <div className="flex-1 overflow-y-auto overscroll-contain">
         {children}
       </div>
+
+      {/* Custom Resize Handle */}
+      <motion.div
+        className="absolute bottom-0 right-0 z-[100] flex h-6 w-6 cursor-se-resize items-end justify-end p-1.5 text-black/30 transition-colors hover:text-black/60 dark:text-white/30 dark:hover:text-white/60"
+        drag
+        dragConstraints={{ top: 0, left: 0, right: 0, bottom: 0 }}
+        dragElastic={0}
+        dragMomentum={false}
+        onDrag={(e, info) => {
+          width.set(Math.max(280, width.get() + info.delta.x));
+          height.set(Math.max(200, height.get() + info.delta.y));
+        }}
+        onDragEnd={() => {
+          updateWindow(id, { width: width.get(), height: height.get() });
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor">
+          <path d="M10 2L2 10 M10 6L6 10" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      </motion.div>
     </motion.div>
   );
 }
