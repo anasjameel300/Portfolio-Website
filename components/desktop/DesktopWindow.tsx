@@ -68,7 +68,7 @@ export default function DesktopWindow({ id, title, children }: DesktopWindowProp
           e.preventDefault();
           dragControls.start(e);
         }}
-        className="desktop-titlebar flex shrink-0 cursor-grab items-center justify-between px-4 py-2 active:cursor-grabbing"
+        className="desktop-titlebar flex shrink-0 items-center justify-between px-4 py-2 cursor-move"
       >
         {/* Title */}
         <span className="pointer-events-none flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-zinc-600/90 select-none">
