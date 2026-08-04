@@ -15,11 +15,11 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
-  { version: "v0.9.2", date: "2026.07", notes: "dev tools · ambient audio · living workspace" },
-  { version: "v0.9.1", date: "2026.07", notes: "radio deep-dive · soft static · tuning" },
-  { version: "v0.9.0", date: "2026.07", notes: "app personalities · journal · garage · archives" },
-  { version: "v0.8.0", date: "2026.05", notes: "wallpapers · accent engine · settings" },
-  { version: "v0.7.0", date: "2026.03", notes: "first bootable desktop" },
+  { version: "v0.9.2", date: "2026.08.04", notes: "dev tools · ambient audio · living workspace" },
+  { version: "v0.9.1", date: "2026.08.03", notes: "radio deep-dive · soft static · tuning" },
+  { version: "v0.9.0", date: "2026.08.03", notes: "app personalities · journal · garage · archives" },
+  { version: "v0.8.0", date: "2026.08.02", notes: "wallpapers · accent engine · settings" },
+  { version: "v0.7.0", date: "2026.08.01", notes: "first bootable desktop" },
 ];
 
 /** Today's date as a stable YYYY-MM-DD key (local time). */
