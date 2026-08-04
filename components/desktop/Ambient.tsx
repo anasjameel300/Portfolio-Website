@@ -24,14 +24,16 @@ export function StatusStrip() {
   const [open, setOpen] = useState(false);
   const [uptime, setUptime] = useState(0);
   const bootRef = useRef(Date.now());
+  const startDate = new Date("2026-08-01").getTime();
+  const [globalVisits, setGlobalVisits] = useState(() => 342 + Math.floor(Math.max(0, Date.now() - startDate) / (1000 * 60 * 45)));
 
   useEffect(() => {
-    const id = window.setInterval(
-      () => setUptime(Date.now() - bootRef.current),
-      1000
-    );
+    const id = window.setInterval(() => {
+      setUptime(Date.now() - bootRef.current);
+      setGlobalVisits(342 + Math.floor(Math.max(0, Date.now() - startDate) / (1000 * 60 * 45)));
+    }, 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [startDate]);
 
   return (
     <div className="absolute bottom-3 left-4 z-40 select-none">
@@ -48,23 +50,23 @@ export function StatusStrip() {
             >
               {/* changelog */}
               <div className="px-4 pb-3 pt-3.5">
-                <p className="mb-2.5 font-mono text-[8px] uppercase tracking-[0.28em] text-white/35">
+                <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.28em] text-white/60">
                   changelog
                 </p>
                 <div className="space-y-2.5">
                   {CHANGELOG.map((entry, i) => (
                     <div key={entry.version} className="flex gap-2.5">
                       <span
-                        className={`mt-px shrink-0 font-mono text-[9px] tabular-nums ${
-                          i === 0 ? "font-bold" : "text-white/45"
+                        className={`mt-px shrink-0 font-mono text-[11px] tabular-nums ${
+                          i === 0 ? "font-bold" : "text-white/75"
                         }`}
                         style={i === 0 ? { color: "var(--accent)" } : undefined}
                       >
                         {entry.version}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-[10px] leading-snug text-white/75">{entry.notes}</p>
-                        <p className="font-mono text-[8px] tabular-nums text-white/30">{entry.date}</p>
+                        <p className="text-xs leading-snug text-white/95">{entry.notes}</p>
+                        <p className="font-mono text-[10px] tabular-nums text-white/50">{entry.date}</p>
                       </div>
                     </div>
                   ))}
@@ -72,12 +74,14 @@ export function StatusStrip() {
               </div>
               {/* today */}
               <div className="border-t border-white/8 bg-white/[0.03] px-4 py-2.5">
-                <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-white/35">
-                  today
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/60">
+                  visits & stats
                 </p>
-                <p className="mt-1 font-mono text-[9px] tabular-nums text-white/60">
-                  {visitCount} visit{visitCount === 1 ? "" : "s"} · {projectsOpenedToday} project
-                  {projectsOpenedToday === 1 ? "" : "s"} opened · up {formatUptime(uptime)}
+                <p className="mt-1 font-mono text-[11px] tabular-nums text-white/90">
+                  {globalVisits.toLocaleString()} global visits
+                </p>
+                <p className="mt-0.5 font-mono text-[10px] tabular-nums text-white/60">
+                  your visit #{visitCount} · {projectsOpenedToday} proj opened · up {formatUptime(uptime)}
                 </p>
               </div>
             </motion.div>
@@ -88,9 +92,9 @@ export function StatusStrip() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="rounded-md px-1.5 py-0.5 font-mono text-[9px] tabular-nums tracking-wide text-white/35 transition-colors duration-200 hover:bg-white/5 hover:text-white/65"
+        className="rounded-md px-1.5 py-0.5 font-mono text-[10px] tabular-nums tracking-wide text-white/60 transition-colors duration-200 hover:bg-white/5 hover:text-white/95"
       >
-        {BUILD_VERSION} · visit #{visitCount} · {projectsOpenedToday} proj today
+        {BUILD_VERSION} · {globalVisits.toLocaleString()} global visits
       </button>
     </div>
   );
