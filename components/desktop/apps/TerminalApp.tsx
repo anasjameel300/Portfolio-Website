@@ -12,7 +12,7 @@ import { PROJECTS, PROFILE } from "@/lib/projects";
  */
 
 interface Line {
-  type: "input" | "output";
+  type: "input" | "output" | "neofetch";
   text: string;
 }
 
@@ -72,7 +72,7 @@ const HELP_TEXT = [
 ].join("\n");
 
 const ABOUT_TEXT = [
-  "Anas Jameel",
+  "anas.dev",
   "Software Engineer — Jamshedpur, India",
   "",
   "Mobile ecosystems, machine learning, and products that ship.",
@@ -88,16 +88,16 @@ const SKILLS_TEXT = [
 ].join("\n");
 
 const TIMELINE_TEXT = [
-  "2019  First line of code — Hello World on a borrowed laptop",
-  "2021  First Android app — rejected twice, shipped on the third try",
-  "2023  First freelance client — a café, paid in coffee and cash",
+  "2024  First line of code — Intro to AI and a Hello World on a borrowed laptop",
+  "2024  First Android app — rejected twice, shipped on the third try",
+  "2025  First freelance client — a café, paid in coffee and cash",
   "2025  CalmAi — a compassionate AI companion for Android",
   "2026  CareerPolished · NexusCrawl · EV predictor · GeoSpatial pipeline",
   "now   Building this workspace, and whatever's next",
 ].join("\n");
 
 const RESUME_TEXT = [
-  "Anas Jameel — Software Engineer",
+  "anas.dev — Software Engineer",
   "Jamshedpur, India · IST",
   "",
   "Shipped 7 projects across web, mobile, and ML.",
@@ -159,10 +159,69 @@ function processCommand(input: string): string {
   }
 }
 
+const ARCH_LOGO = `
+                   -\`
+                  .o+\`
+                 \`ooo/
+                \`+oooo:
+               \`+oooooo:
+               -+oooooo+:
+             \`/:-:++oooo+:
+            \`/++++/+++++++:
+           \`/++++++++++++++:
+          \`/+++ooooooooooooo/\`
+         ./ooosssso++osssssso+\`
+        .oossssso-\`\`\`\`/ossssss+\`
+       -osssssso.      :ssssssso.
+      :osssssss/        osssso+++.
+     /ossssssss/        +ssssooo/-
+   \`/ossssso+/:-        -:/+osssso+-
+  \`+sso+:-\`                 \`.-/+oso:
+ \`++:.                           \`-/+/
+ .\`                                 \`/
+`;
+
+function NeofetchOutput({ themeClass }: { themeClass: string }) {
+  return (
+    <div className="flex flex-col sm:flex-row gap-6 mb-4">
+      <div className="text-sky-400 font-bold whitespace-pre">
+        {ARCH_LOGO.replace(/^\\n/, '')}
+      </div>
+      <div className={`flex flex-col justify-center ${themeClass}`}>
+        <div className="mb-2">
+          <span className="text-sky-400 font-bold">anas</span>@<span className="text-sky-400 font-bold">portfolio</span>
+          <br/>
+          <span>--------------</span>
+        </div>
+        <div><span className="text-sky-400 font-bold">OS:</span> anas.dev OS x86_64</div>
+        <div><span className="text-sky-400 font-bold">Host:</span> Jamshedpur, India</div>
+        <div><span className="text-sky-400 font-bold">Kernel:</span> Software Engineer</div>
+        <div><span className="text-sky-400 font-bold">Uptime:</span> Since 2024</div>
+        <div><span className="text-sky-400 font-bold">Packages:</span> 7 shipped</div>
+        <div><span className="text-sky-400 font-bold">Shell:</span> zsh</div>
+        <div><span className="text-sky-400 font-bold">Language:</span> TypeScript, Python, Kotlin</div>
+        <div><span className="text-sky-400 font-bold">Framework:</span> Next.js, React Native</div>
+        <div><span className="text-sky-400 font-bold">ML:</span> XGBoost, PyTorch</div>
+        <div className="mt-3 flex gap-1">
+          <div className="w-4 h-4 bg-zinc-800"></div>
+          <div className="w-4 h-4 bg-red-500"></div>
+          <div className="w-4 h-4 bg-green-500"></div>
+          <div className="w-4 h-4 bg-yellow-500"></div>
+          <div className="w-4 h-4 bg-blue-500"></div>
+          <div className="w-4 h-4 bg-purple-500"></div>
+          <div className="w-4 h-4 bg-cyan-500"></div>
+          <div className="w-4 h-4 bg-zinc-200"></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function TerminalApp() {
   const [lines, setLines] = useState<Line[]>([
-    { type: "output", text: "anas terminal v1.0 — type 'help' to begin." },
-    { type: "output", text: "" },
+    { type: "neofetch", text: "" } as Line,
+    { type: "output", text: "type 'help' to begin." },
+    { type: "output", text: "" }
   ]);
   const [input, setInput] = useState("");
   const [theme, setTheme] = useState<ThemeId>("dark");
@@ -240,6 +299,8 @@ export default function TerminalApp() {
                   <span className="text-zinc-600"> ~ % </span>
                   <span className={t.input}>{line.text}</span>
                 </span>
+              ) : line.type === "neofetch" ? (
+                <NeofetchOutput themeClass={t.text} />
               ) : (
                 <span className={t.text}>{line.text}</span>
               )}

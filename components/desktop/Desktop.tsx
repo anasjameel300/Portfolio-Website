@@ -415,9 +415,14 @@ export default function Desktop() {
   }, []);
 
   // Register the visit once on mount (drives the return-visit greeting).
+  // Also cycle the wallpaper if it's a return visit.
   useEffect(() => {
+    const ambientState = useAmbientStore.getState();
+    if (ambientState.visitCount >= 1) {
+      cycleWallpaper();
+    }
     registerVisit();
-  }, [registerVisit]);
+  }, [registerVisit, cycleWallpaper]);
 
   // Wake the audio engine on the first gesture and sync stored preferences.
   useEffect(() => {

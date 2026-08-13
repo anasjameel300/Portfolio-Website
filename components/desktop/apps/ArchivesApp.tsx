@@ -46,7 +46,7 @@ export default function ArchivesApp() {
               {PROJECTS.length} RECORDS
             </p>
             <p className="text-[9px] tracking-[0.14em] text-[#a0522d]">
-              EST. 2019
+              EST. 2024
             </p>
           </div>
         </div>

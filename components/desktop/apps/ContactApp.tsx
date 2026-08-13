@@ -58,8 +58,8 @@ const RULES: { match: RegExp; replies: string[] }[] = [
   {
     match: /(journey|story|start|began|how did|background|about you|who are you)/i,
     replies: [
-      "Started in 2019 with a Hello World on a borrowed laptop. First real client was a café — they paid in coffee and cash. Been shipping ever since.",
-      "Anas Jameel, software engineer from Jamshedpur, India. From a borrowed laptop in 2019 to a shelf of products. The throughline: I'd rather build the thing than talk about building it.",
+      "Started in 2024 with a Hello World on a borrowed laptop, after an introduction to AI. First real client was a café — they paid in coffee and cash. Been shipping ever since.",
+      "Anas Jameel, software engineer from Jamshedpur, India. From a borrowed laptop in 2024 to a shelf of products. The throughline: I'd rather build the thing than talk about building it.",
     ],
   },
   {
@@ -295,14 +295,12 @@ export default function ContactApp() {
           {/* ON AIR lamp */}
           <div className="flex items-center gap-2 pt-0.5">
             <span
-              className={`h-2 w-2 rounded-full transition-all duration-500 ${
-                onAir ? "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.8)]" : "bg-amber-900/60"
-              }`}
+              className={`h-2 w-2 rounded-full transition-all duration-500 ${onAir ? "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.8)]" : "bg-amber-900/60"
+                }`}
             />
             <span
-              className={`font-mono text-[9px] font-bold tracking-[0.2em] ${
-                onAir ? "text-red-400" : "text-amber-100/30"
-              }`}
+              className={`font-mono text-[9px] font-bold tracking-[0.2em] ${onAir ? "text-red-400" : "text-amber-100/30"
+                }`}
             >
               {onAir ? "ON AIR" : "STANDBY"}
             </span>
@@ -349,18 +347,16 @@ export default function ContactApp() {
           <div key={m.id} className={`flex ${m.from === "you" ? "justify-end" : "justify-start"}`}>
             <div className={`max-w-[82%] ${m.from === "you" ? "text-right" : "text-left"}`}>
               <p
-                className={`mb-1 font-mono text-[8px] tracking-[0.2em] ${
-                  m.from === "you" ? "text-amber-100/35" : "text-amber-400/60"
-                }`}
+                className={`mb-1 font-mono text-[8px] tracking-[0.2em] ${m.from === "you" ? "text-amber-100/35" : "text-amber-400/60"
+                  }`}
               >
                 {m.from === "you" ? "YOU ▸" : "◂ ANAS"}
               </p>
               <p
-                className={`inline-block rounded-lg px-3 py-2 text-left text-[11px] leading-relaxed ${
-                  m.from === "you"
-                    ? "bg-amber-100/10 text-amber-100/85"
-                    : "border border-amber-500/15 bg-amber-500/[0.07] text-amber-100/90"
-                }`}
+                className={`inline-block rounded-lg px-3 py-2 text-left text-[11px] leading-relaxed ${m.from === "you"
+                  ? "bg-amber-100/10 text-amber-100/85"
+                  : "border border-amber-500/15 bg-amber-500/[0.07] text-amber-100/90"
+                  }`}
               >
                 {m.text}
               </p>

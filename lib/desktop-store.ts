@@ -81,7 +81,7 @@ const APP_SIZES: Record<AppId, { width: number; height: number }> = {
   journal: { width: 520, height: 440 },
   memory: { width: 460, height: 380 },
   ideas: { width: 520, height: 420 },
-  terminal: { width: 560, height: 400 },
+  terminal: { width: 720, height: 480 },
   garage: { width: 500, height: 400 },
   contact: { width: 400, height: 360 },
   settings: { width: 500, height: 460 },

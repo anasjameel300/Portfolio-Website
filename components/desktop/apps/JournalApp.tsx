@@ -91,7 +91,7 @@ const ENTRIES: Entry[] = [
   {
     id: "j-01",
     date: "MAR 02",
-    meta: "2019 · 9:00 PM",
+    meta: "2024 · 9:00 PM",
     moon: "🌔",
     mood: "electric",
     title: "Hello, World.",
@@ -138,7 +138,7 @@ export default function JournalApp() {
               private
             </span>
             <p className="font-mono text-[9px] text-[#5b6072]">
-              {ENTRIES.length} entries · 2019—2026
+              {ENTRIES.length} entries · 2024—2026
             </p>
           </div>
         </div>

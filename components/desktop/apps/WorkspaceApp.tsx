@@ -71,9 +71,8 @@ export default function WorkspaceApp() {
                   {project.year}
                 </span>
                 <span
-                  className={`text-zinc-300 transition-all duration-300 ${
-                    isActive ? "translate-x-0.5 text-zinc-700" : ""
-                  }`}
+                  className={`text-zinc-300 transition-all duration-300 ${isActive ? "translate-x-0.5 text-zinc-700" : ""
+                    }`}
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M7 17L17 7M17 7H7M17 7v10" />
@@ -83,9 +82,8 @@ export default function WorkspaceApp() {
 
               {/* Reveal — the story and the stack */}
               <div
-                className={`grid transition-all duration-300 ease-out ${
-                  isActive ? "mt-2 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                }`}
+                className={`grid transition-all duration-300 ease-out ${isActive ? "mt-2 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                  }`}
               >
                 <div className="overflow-hidden">
                   <p className="pl-7 pr-6 text-[11px] leading-relaxed text-zinc-500">
